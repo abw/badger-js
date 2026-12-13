@@ -9,17 +9,17 @@ importers:
   .:
     dependencies:
       '@abw/badger-codecs':
-        specifier: ^1.3.1
-        version: 1.3.1
+        specifier: ^1.3.2
+        version: 1.3.2
       '@abw/badger-filesystem':
-        specifier: ^1.3.1
-        version: 1.3.1
+        specifier: ^1.3.2
+        version: 1.3.2
       '@abw/badger-timestamp':
         specifier: ^1.2.1
         version: 1.2.1
       '@abw/badger-utils':
-        specifier: ^1.2.4
-        version: 1.2.4
+        specifier: ^1.2.6
+        version: 1.2.6
       chokidar:
         specifier: ^4.0.3
         version: 4.0.3
@@ -66,14 +66,11 @@ importers:
 
 packages:
 
-  '@abw/badger-codecs@1.3.0':
-    resolution: {integrity: sha512-T2gu6/2TNXeM5aX9ANimCl/fybVZbXC7rzRBVJLkMmsFshlEh0CEt6oYlP+CnqzszyRC/cuOga+ggDg5wb1vlw==}
+  '@abw/badger-codecs@1.3.2':
+    resolution: {integrity: sha512-ATff67XD6Xk0Yy2wue2BeSgxq8HNVFJxIzqDIB0IPFH2osDfH3m5RZWCbujDTresKSVjD6BAj0GH+WMAkVd2Cg==}
 
-  '@abw/badger-codecs@1.3.1':
-    resolution: {integrity: sha512-34HrHwNbU13HUnYumEerjG/jgsay1LTIKcnpFD4rZgqs3LEvtNL1FD3x0Qu2QkciNgAljRDrAlxk4g/Pk/EeHw==}
-
-  '@abw/badger-filesystem@1.3.1':
-    resolution: {integrity: sha512-OoKhsMcrsdmqnYNxTq/78pRzUeKFt8lTBs5MmU+TNDFnRdL8fH3rBYJlonOfcHk3SdN3Qy2f+dHY4I0TFYHayA==}
+  '@abw/badger-filesystem@1.3.2':
+    resolution: {integrity: sha512-hiUmOrEuOqCuUViF9tNYo02N1CR7UYoRtx/UKoODBAWEzGz9EI9WlIGSK8ALXAV7kFlXX+zMmM5/cW5GVokEVw==}
 
   '@abw/badger-timestamp@1.2.1':
     resolution: {integrity: sha512-FFG7QrtczEznPKCe32D0mOBZdgACGOsGbEM2L3a1/qG4HCVN0JeFyvSNxQQeQDzPxvZjyZFyjBATL8uEadOGOw==}
@@ -83,6 +80,9 @@ packages:
 
   '@abw/badger-utils@1.2.4':
     resolution: {integrity: sha512-CagLBQYx8/RBDjCmnqwZ11fu7hGwN3HstFay49yiUnBeEACrO3cap7MerBpe7E5G4k65Gi0oobAzACB0b+C2XQ==}
+
+  '@abw/badger-utils@1.2.6':
+    resolution: {integrity: sha512-W+tysRiO7pDDyZdoJOVAAIsB0IafgxSwXYXaFvqIYm5T72iJ3ClXFv2gBv+xPuV0Qe6837ZaDaZPJsb/DTxGWQ==}
 
   '@algolia/abtesting@1.10.0':
     resolution: {integrity: sha512-mQT3jwuTgX8QMoqbIR7mPlWkqQqBPQaPabQzm37xg2txMlaMogK/4hCiiESGdg39MlHZOVHeV+0VJuE7f5UK8A==}
@@ -1830,20 +1830,15 @@ packages:
 
 snapshots:
 
-  '@abw/badger-codecs@1.3.0':
+  '@abw/badger-codecs@1.3.2':
     dependencies:
       '@abw/badger-utils': 1.2.4
       yaml: 2.8.1
 
-  '@abw/badger-codecs@1.3.1':
+  '@abw/badger-filesystem@1.3.2':
     dependencies:
-      '@abw/badger-utils': 1.2.4
-      yaml: 2.8.1
-
-  '@abw/badger-filesystem@1.3.1':
-    dependencies:
-      '@abw/badger-codecs': 1.3.0
-      '@abw/badger-utils': 1.2.4
+      '@abw/badger-codecs': 1.3.2
+      '@abw/badger-utils': 1.2.6
 
   '@abw/badger-timestamp@1.2.1':
     dependencies:
@@ -1852,6 +1847,8 @@ snapshots:
   '@abw/badger-utils@1.2.0': {}
 
   '@abw/badger-utils@1.2.4': {}
+
+  '@abw/badger-utils@1.2.6': {}
 
   '@algolia/abtesting@1.10.0':
     dependencies:
