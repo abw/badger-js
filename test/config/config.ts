@@ -1,11 +1,14 @@
-import test from '../helpers/ava-vitest'
-import { config } from '../../src/Badger'
+import test from '../helpers/ava-vitest.js'
+import { config } from '../../src/Badger.js'
 import { bin } from '@abw/badger-filesystem'
 
 // current directory where this script is located
 const thisDir = bin(import.meta.url);
 const cfgDir = thisDir.dir('config_dir');
 const cfg = config(cfgDir)
+
+type Named = { name: string }
+type Pouch = { pouch: string, message: string, default: { attrib: string } }
 
 test.serial(
   'the config directory is set',
@@ -14,14 +17,14 @@ test.serial(
 
 test.serial(
   'read the animal config',
-  t => cfg.config('animal').then(
+  t => cfg.config<Named>('animal').then(
     data => t.is( data.name, 'Badger' )
   )
 );
 
 test.serial(
   'read the dance config',
-  t => cfg.config('dance').then(
+  t => cfg.config<Named>('dance').then(
     data => t.is( data.name, 'Conga' )
   )
 );
@@ -29,7 +32,7 @@ test.serial(
 test.serial(
   'read the dance config async',
   async t => {
-    const data = await cfg.config('dance');
+    const data = await cfg.config<Named>('dance');
     t.is( data.name, 'Conga' )
   }
 );
@@ -53,7 +56,7 @@ test.serial(
 test.serial(
   'read the pouch.js config',
   async t => {
-    const data = await cfg.config('pouch');
+    const data = await cfg.config<Pouch>('pouch');
     t.is( data.pouch, 'frusset' )
     t.is( data.message, 'You have most pleasantly wibbled my frusset pouch' )
     t.is( data.default.attrib, 'Queen Asphyxia XIX' )

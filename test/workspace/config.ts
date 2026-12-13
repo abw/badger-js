@@ -1,14 +1,16 @@
-import test from '../helpers/ava-vitest'
-import { workspace } from '../../src/Badger'
+import test from '../helpers/ava-vitest.js'
+import { workspace } from '../../src/Badger.js'
 import { bin } from '@abw/badger-filesystem'
 
 const testDir = bin(import.meta.url).dir('test_space');
+
+type Animal = { name: string, animal: string }
 
 test(
   'fetch config/animal',
   async t => {
     const space = workspace(testDir);
-    const animal = await space.config('animal');
+    const animal = await space.config<Animal>('animal');
     t.is( animal.name, 'Bobby' );
     t.is( animal.animal, 'Badger' );
   }
@@ -23,7 +25,7 @@ test(
         config: { dir: 'config2'}
       }
     );
-    const animals = await space.config('animals');
+    const animals = await space.config<Animal[]>('animals');
     t.is( animals[0].name, 'Bobby' );
     t.is( animals[0].animal, 'Badger' );
     t.is( animals[1].name, 'Frankie' );
@@ -42,11 +44,11 @@ test(
         }
       }
     );
-    const animal = await space.config('animal');
+    const animal = await space.config<Animal>('animal');
     t.is( animal.name, 'Bobby' );
     t.is( animal.animal, 'Badger' );
 
-    const animals = await space.config('animals');
+    const animals = await space.config<Animal[]>('animals');
     t.is( animals[0].name, 'Bobby' );
     t.is( animals[0].animal, 'Badger' );
     t.is( animals[1].name, 'Frankie' );
@@ -65,11 +67,11 @@ test(
         }
       }
     );
-    const animal = await space.config('animal');
+    const animal = await space.config<Animal>('animal');
     t.is( animal.name, 'Bobby' );
     t.is( animal.animal, 'Badger' );
 
-    const animals = await space.config('animals');
+    const animals = await space.config<Animal[]>('animals');
     t.is( animals[0].name, 'Bobby' );
     t.is( animals[0].animal, 'Badger' );
     t.is( animals[1].name, 'Frankie' );
@@ -88,11 +90,11 @@ test(
         }
       }
     );
-    const animal = await space.config('animal');
+    const animal = await space.config<Animal>('animal');
     t.is( animal.name, 'Bobby' );
     t.is( animal.animal, 'Badger' );
 
-    const animals = await space.config('animals');
+    const animals = await space.config<Animal[]>('animals');
     t.is( animals[0].name, 'Bobby' );
     t.is( animals[0].animal, 'Badger' );
     t.is( animals[1].name, 'Frankie' );

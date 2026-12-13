@@ -1,5 +1,5 @@
-import test from '../helpers/ava-vitest'
-import { formatElapsed } from '../../src/Badger/Utils/Progress'
+import test from '../helpers/ava-vitest.js'
+import { formatElapsed } from '../../src/Badger/Utils/Progress.js'
 
 test(
   'formatElapsed() under a minute',

@@ -1,10 +1,10 @@
-import test from '../helpers/ava-vitest'
+import test from '../helpers/ava-vitest.js'
 import prompts from 'prompts'
 import process from 'node:process'
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { runSetup } from '../../src/Badger/Utils/Setup'
+import { runSetup } from '../../src/Badger/Utils/Setup.js'
 
 const setupYaml = `options:
   - name: note

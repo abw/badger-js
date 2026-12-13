@@ -1,4 +1,4 @@
-import test from '../helpers/ava-vitest'
+import test from '../helpers/ava-vitest.js'
 import { dataPath, matchDoubleQuotedString, matchSingleQuotedString, splitDataPath } from '../../src/Badger/Utils/DataPath.js';
 
 

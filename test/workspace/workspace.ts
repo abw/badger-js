@@ -1,5 +1,5 @@
-import test from '../helpers/ava-vitest'
-import { workspace } from '../../src/Badger'
+import test from '../helpers/ava-vitest.js'
+import { workspace } from '../../src/Badger.js'
 import { bin } from '@abw/badger-filesystem'
 
 const DEBUG = false;
@@ -27,7 +27,7 @@ test.serial(
 test.serial(
   'fetch animal config',
   async t => {
-    const config = await testSpace.config('animal');
+    const config = await testSpace.config<{ name: string, animal: string }>('animal');
     t.is( config.name, 'Bobby' );
     t.is( config.animal, 'Badger' );
   }

@@ -1,11 +1,11 @@
-import test from '../helpers/ava-vitest'
-import { cmdLineArg, cmdLineFlags } from '../../src/Badger';
+import test from '../helpers/ava-vitest.js'
+import { cmdLineArg, cmdLineFlags } from '../../src/Badger.js';
 
 test(
   'remove flags from args',
   t => {
-    let input = ['-a', 'foo', '--bravo', 'bar', '-c'];
-    let { flags, args } = cmdLineFlags(input);
+    const input = ['-a', 'foo', '--bravo', 'bar', '-c'];
+    const { flags, args } = cmdLineFlags(input);
     t.deepEqual(args, ['foo', 'bar']);
     t.deepEqual(flags, { a: true, bravo: true, c: true });
   }
@@ -14,8 +14,8 @@ test(
 test(
   'remove flags from middle args',
   t => {
-    let input = ['foo', '-a', 'bar', '--bravo', '-c'];
-    let { flags, args } = cmdLineFlags(input);
+    const input = ['foo', '-a', 'bar', '--bravo', '-c'];
+    const { flags, args } = cmdLineFlags(input);
     t.deepEqual(args, ['foo', 'bar']);
     t.deepEqual(flags, { a: true, bravo: true, c: true });
   }
@@ -24,8 +24,8 @@ test(
 test(
   'flags with short mapping',
   t => {
-    let input = ['foo', '-a', 'bar', '--bravo', '-c'];
-    let { flags, args } = cmdLineFlags(
+    const input = ['foo', '-a', 'bar', '--bravo', '-c'];
+    const { flags, args } = cmdLineFlags(
       {
         short: {
           a: 'alpha',
@@ -43,8 +43,8 @@ test(
 test(
   'flags with short mapping dup',
   t => {
-    let input = ['foo', '-a', 'bar', '--bravo', '-b', '-c'];
-    let { flags, args } = cmdLineFlags(
+    const input = ['foo', '-a', 'bar', '--bravo', '-b', '-c'];
+    const { flags, args } = cmdLineFlags(
       {
         short: {
           a: 'alpha',
@@ -65,8 +65,8 @@ test(
     let seenA = false;
     let seenB = false;
     let seenC = false;
-    let input  = ['foo', '-a', 'bar', '--bravo', '-c'];
-    let { flags, args } = cmdLineFlags(
+    const input  = ['foo', '-a', 'bar', '--bravo', '-c'];
+    const { flags, args } = cmdLineFlags(
       {
         short: {
           a: 'alpha',
@@ -92,8 +92,8 @@ test(
 test(
   'flags with options',
   t => {
-    let input  = ['foo', '-a', 'bar', '--bravo'];
-    let { flags, args } = cmdLineFlags(
+    const input  = ['foo', '-a', 'bar', '--bravo'];
+    const { flags, args } = cmdLineFlags(
       {
         short: {
           a: 'alpha',
@@ -110,8 +110,8 @@ test(
 test(
   'flags with options and keep others',
   t => {
-    let input  = ['foo', '-a', 'bar', '--bravo', '--charlie'];
-    let { flags, args } = cmdLineFlags(
+    const input  = ['foo', '-a', 'bar', '--bravo', '--charlie'];
+    const { flags, args } = cmdLineFlags(
       {
         short: {
           a: 'alpha',
@@ -129,8 +129,8 @@ test(
 test(
   'flags with options and collect others',
   t => {
-    let input  = ['foo', '-a', 'bar', '--bravo', '--charlie'];
-    let { flags, args } = cmdLineFlags(
+    const input  = ['foo', '-a', 'bar', '--bravo', '--charlie'];
+    const { flags, args } = cmdLineFlags(
       {
         short: {
           a: 'alpha',
@@ -148,8 +148,8 @@ test(
 test(
   'flags with options and remove others',
   t => {
-    let input  = ['foo', '-a', 'bar', '--bravo', '--charlie'];
-    let { flags, args } = cmdLineFlags(
+    const input  = ['foo', '-a', 'bar', '--bravo', '--charlie'];
+    const { flags, args } = cmdLineFlags(
       {
         short: {
           a: 'alpha',
@@ -168,7 +168,7 @@ test(
   'flags with options and default error condition',
   t => t.throws(
     () => {
-      let input = ['foo', '-a', 'bar', '--bravo', '--charlie'];
+      const input = ['foo', '-a', 'bar', '--bravo', '--charlie'];
       cmdLineFlags(
         {
           short: {
@@ -187,8 +187,9 @@ test(
   'flags with options and invalid others',
   t => t.throws(
     () => {
-      let input = ['foo', '-a', 'bar', '--bravo', '--charlie'];
+      const input = ['foo', '-a', 'bar', '--bravo', '--charlie'];
       cmdLineFlags(
+        // @ts-expect-error: testing an invalid value for others
         {
           short: {
             a: 'alpha',
@@ -206,8 +207,8 @@ test(
 test(
   'cmdLine()',
   async t => {
-    let args = ['foo', 'bar'];
-    let foo = await cmdLineArg(null, args);
+    const args = ['foo', 'bar'];
+    const foo = await cmdLineArg(null, args);
     t.is( foo, 'foo' )
     t.deepEqual( args, ['bar'] )
   }

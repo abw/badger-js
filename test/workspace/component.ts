@@ -1,7 +1,13 @@
-import test from '../helpers/ava-vitest'
-import { workspace } from '../../src/Badger'
+import test from '../helpers/ava-vitest.js'
+import { workspace, Component, ComponentClass, ComponentProps } from '../../src/Badger.js'
 import { bin } from '@abw/badger-filesystem'
 import { snakeToStudly } from '@abw/badger-utils'
+
+// The test components all have a message() method
+type MessageComponent = Component & {
+  message(): string,
+  messages(): Promise<string>,
+}
 
 const DEBUG = false;
 const testDir = bin(import.meta.url).dir('test_space');
@@ -30,7 +36,7 @@ const testSpace = workspace(
 test(
   'fetch component1',
   async t => {
-    const comp1 = await testSpace.component('Component1');
+    const comp1 = await testSpace.component<MessageComponent>('Component1');
     t.is( comp1.message(), 'Hello World!' );
     t.is( comp1.props.animal, 'Badger' );
   }
@@ -38,7 +44,7 @@ test(
 test(
   'fetch component1 with custom config',
   async t => {
-    const comp1 = await testSpace.component('Component1', { animal: 'Ferret' });
+    const comp1 = await testSpace.component<MessageComponent>('Component1', { animal: 'Ferret' });
     t.is( comp1.message(), 'Hello World!' );
     t.is( comp1.props.animal, 'Ferret' );
   }
@@ -46,14 +52,14 @@ test(
 test(
   'fetch component2',
   async t => {
-    const comp2 = await testSpace.component('Component2');
+    const comp2 = await testSpace.component<MessageComponent>('Component2');
     t.is( await comp2.message(), 'K Thx Bye!' );
   }
 );
 test(
   'fetch component1 which fetches component2',
   async t => {
-    const comp1 = await testSpace.component('Component1');
+    const comp1 = await testSpace.component<MessageComponent>('Component1');
     t.is( await comp1.messages(), 'Hello World!, K Thx Bye!' );
   }
 );
@@ -61,7 +67,7 @@ test(
 test(
   'fetch component3 which has a custom component library and export',
   async t => {
-    const comp3 = await testSpace.component('Component3');
+    const comp3 = await testSpace.component<MessageComponent>('Component3');
     t.is( await comp3.message(), 'Component 3 message: Three is the magic number' );
   }
 );
@@ -69,7 +75,7 @@ test(
 test(
   'fetch component4 which has a custom component library and export',
   async t => {
-    const comp4 = await testSpace.component('Component4');
+    const comp4 = await testSpace.component<MessageComponent>('Component4');
     t.is( await comp4.message(), 'Component 4 message: Four is the magic number' );
   }
 );
@@ -77,7 +83,7 @@ test(
 test(
   'fetch component4 but override import',
   async t => {
-    const comp4 = await testSpace.component('Component4#MyComponent3');
+    const comp4 = await testSpace.component<MessageComponent>('Component4#MyComponent3');
     t.is( await comp4.message(), 'Component 3 message: Four is the magic number' );
   }
 );
@@ -85,7 +91,7 @@ test(
 test(
   'fetch my/test',
   async t => {
-    const test = await testSpace.component('my/test');
+    const test = await testSpace.component<MessageComponent>('my/test');
     t.is( await test.message(), 'Hello World!' );
   }
 );
@@ -93,7 +99,7 @@ test(
 test(
   'fetch hello component',
   async t => {
-    const hello = await testSpace.component('Hello');
+    const hello = await testSpace.component<MessageComponent>('Hello');
     t.is( await hello.message(), 'Hello World!' );
   }
 );
@@ -101,8 +107,8 @@ test(
 test(
   'fetch hello component the long way',
   t =>
-    testSpace.config('Hello').then(
-      config => testSpace.library('Hello')
+    testSpace.config<ComponentProps>('Hello').then(
+      config => testSpace.library<{ default: ComponentClass<MessageComponent> }>('Hello')
         .then( library => new library.default(testSpace, config) )
         .then( hello => t.is( hello.message(), 'Hello World!' ) )
     )
