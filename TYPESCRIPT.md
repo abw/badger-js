@@ -151,14 +151,36 @@ Each phase is one or a few commits on `ts`, and tests pass at the end of each.
 ### Phase 4 — Debug and the interactive utilities
 `Debug`, `Prompt`, `Progress`, `Dotenv`, `Options`, `Watch`, `Setup`.
 
-- `Debug`: export `type Logger = (format: string, ...args: unknown[]) => void`
-  (or reuse `Logger` from badger-filesystem). Keep `addDebug` for back-compat,
-  typed as an assertion: `addDebug<T>(obj: T, …): asserts obj is T & { debug: Logger }`.
-- `Options`/`Setup`: most of the real typing work is here. Define and export
-  `OptionSpec`, `OptionsConfig` and `SetupConfig` types from the config objects
-  these functions take, using `website/user-input.md` and `website/setup.md` as
-  the spec. Fix issue 2 here, in its own commit.
-- `Watch`: type against chokidar 4's bundled types.
+**Done**, in two commits: the type conversion with no behaviour change, then
+the bug fixes.
+- Types:
+  - `Debug`: `DebugFunction`, the same shape as badger-filesystem's `Logger`.
+    `addDebug()` asserts that the object has `debug()`.
+  - `Prompt`: `prompt<T>()` and `select<T>()`, plus `PromptOptions` and
+    `SelectChoices`.
+  - `Dotenv`: `DotenvOptions`, `FindDotenvOptions` and `DotenvVars`.
+  - `Progress`: `ProgressOptions`, `ProgressPicture` and `ProgressColours`.
+  - `Options`: `OptionsConfig`, `OptionSpec`, `CommandSpec`, `OptionsStyle`
+    and `OptionsValues`.
+  - `Watch`: `WatchOptions`, `WatchConfig`, `WatchColors` and `WatchCmdLine`.
+  - `Setup`: `SetupConfig`, `SetupFile` and `SetupOption`.
+- Fixes (with tests for the first two):
+  - Issue 2: `verboseColor` and `invalid` were read from the `options()`
+    function instead of the config.
+  - `.env` values containing `#` or a newline were written as the literal
+    text `"$value"`.
+  - Elapsed time minutes didn't wrap at 60 (`01:61:01`).
+  - `Watch` crashed at import if `process.argv[1]` was missing (`node -e`,
+    REPL).
+  - No crash if `process.argv[1]` or `PATH` is missing in `runSetup()` or
+    `findProgram()`.
+- Behaviour check: 36 cases run against the old and new builds. They covered
+  debug output, .env parsing and loading, progress output, help and status
+  text, `options()` with injected answers and commands, and `runSetup()` in
+  temporary directories. The only difference was the intended `.env` fix.
+- Note: `options()` sets a `prompts` override when `-y` is given, and that
+  override is global, so it carries into later `options()` calls in the same
+  process. This is existing behaviour and hasn't been changed.
 
 ### Phase 5 — Core classes
 `Component`, `Config`, `Library`, `Workspace`.

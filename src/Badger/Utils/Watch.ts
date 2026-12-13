@@ -41,7 +41,8 @@ export type WatchCmdLine = {
 }
 
 const defaults: Required<WatchOptions> & { colors: Record<WatchColorName, ColorSpec> } = {
-  script: (process.argv[1] as string).split('/').at(-1) as string,
+  // argv[1] is missing when running code with `node -e` or in a REPL
+  script: process.argv[1]?.split('/').at(-1) ?? 'watch',
   prefix: 'watcher >',
   colors: {
     prefix:   'dark grey',

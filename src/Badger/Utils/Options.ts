@@ -104,7 +104,7 @@ export const defaults = {
 };
 
 export const options = async (config: OptionsConfig): Promise<OptionsValues | undefined> => {
-  const vcol = color((options as unknown as OptionsConfig).verboseColor || defaults.verboseColor);
+  const vcol = color(config.verboseColor || defaults.verboseColor);
   const command = new Command;
 
   // set command name, description and version
@@ -246,7 +246,7 @@ export const options = async (config: OptionsConfig): Promise<OptionsValues | un
         (option.required
           ? (value: unknown) => (hasValue(value) && String(value).length)
               ? true
-              : ((options as unknown as OptionsConfig).invalid || `You must enter a value for ${name}`)
+              : (config.invalid || `You must enter a value for ${name}`)
           : undefined
         )
 

@@ -155,7 +155,7 @@ export function formatPicture(config: {
 
 export function formatElapsed(elapsed: number): string {
   const s = elapsed % 60;
-  const m = Math.floor(elapsed / 60);
+  const m = Math.floor(elapsed / 60) % 60;
   const h = Math.floor(elapsed / 3600);
   return [h, m, s].map( x => x.toString().padStart(2, '0') ).join(':');
 }

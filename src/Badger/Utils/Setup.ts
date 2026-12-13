@@ -147,7 +147,7 @@ export async function runSetup(props: SetupConfig): Promise<OptionsValues> {
   const setup = await configFile.read<SetupFile>();
 
   setup.name        ||= config.name
-                    ||  process.argv[1].replace(rootDir.path() + '/', '');
+                    ||  process.argv[1]?.replace(rootDir.path() + '/', '');
   setup.version     ||= config.version;
   setup.description ||= config.description;
 
@@ -263,7 +263,7 @@ export async function findFirstFile(root: Directory, names: string[] = []): Prom
 }
 
 export async function findProgram(names: string | string[]): Promise<string | undefined> {
-  const paths = (process.env.PATH as string).split(':')
+  const paths = (process.env.PATH ?? '').split(':').filter(Boolean)
   for (const name of splitList(names) as string[]) {
     for (const path of paths) {
       const file   = dir(path).file(name);
@@ -313,7 +313,7 @@ async function envFileText(
     if (name) {
       const value = answers[name];
       if (hasValue(value)) {
-        const safe = String(value).match(/[#\r\n]/) ? `"$value"` : value;
+        const safe = String(value).match(/[#\r\n]/) ? `"${value}"` : value;
         const no_prefix = option.no_prefix || (isBoolean(option.env_prefix) && ! option.env_prefix)
         const prefix = no_prefix
           ? ''
