@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { bin } from '@abw/badger-filesystem';
-import { runSetup } from '../../../src/Badger/Utils/Setup.js'
+import { runSetup } from '@abw/badger'
 
 const config = await runSetup({
   rootDir: bin().up(),

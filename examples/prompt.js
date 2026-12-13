@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { prompt, confirm, select } from '../src/Badger/Utils/Prompt.js'
+import { prompt, confirm, select } from '@abw/badger'
 
 // demonstration / test of prompt() and confirm()
 

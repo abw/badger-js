@@ -1,5 +1,5 @@
 import test from '../helpers/ava-vitest'
-import { cmdLineArg, cmdLineFlags } from '../../src/Badger.js';
+import { cmdLineArg, cmdLineFlags } from '../../src/Badger';
 
 test(
   'remove flags from args',

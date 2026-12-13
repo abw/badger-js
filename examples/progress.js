@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { progress } from '../src/Badger/Utils/Progress.js';
+import { progress } from '@abw/badger';
 import { range, sleep } from '@abw/badger-utils';
 
 runExamples()

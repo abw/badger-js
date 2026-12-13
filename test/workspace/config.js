@@ -1,5 +1,5 @@
 import test from '../helpers/ava-vitest'
-import { workspace } from '../../src/Badger.js'
+import { workspace } from '../../src/Badger'
 import { bin } from '@abw/badger-filesystem'
 
 const testDir = bin(import.meta.url).dir('test_space');
@@ -97,5 +97,30 @@ test(
     t.is( animals[0].animal, 'Badger' );
     t.is( animals[1].name, 'Frankie' );
     t.is( animals[1].animal, 'Ferret' );
+  }
+);
+test(
+  'configDir() returns the config directory',
+  t => {
+    const space = workspace(testDir);
+    t.is( space.configDir().path(), testDir.dir('config').path() );
+  }
+);
+
+test(
+  'configDir(path) returns a directory in the config directory',
+  async t => {
+    const space = workspace(testDir);
+    const dir = space.configDir('my');
+    t.is( dir.path(), testDir.dir('config/my').path() );
+    t.true( await dir.exists() );
+  }
+);
+
+test(
+  'configDir() uses the first of several config directories',
+  t => {
+    const space = workspace(testDir, { config: { dir: 'config2 config' } });
+    t.is( space.configDir().path(), testDir.dir('config2').path() );
   }
 );

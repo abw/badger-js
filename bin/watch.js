@@ -1,4 +1,4 @@
 #!/usr/bin/env node
-import { watch } from '../src/Badger.js'
+import { watch } from '@abw/badger'
 
 await watch()

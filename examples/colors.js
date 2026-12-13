@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { red, brightRed, color, ANSIescape, ANSIresetCode } from '../src/Badger.js'
+import { red, brightRed, color, ANSIescape, ANSIresetCode } from '@abw/badger'
 import { range } from '@abw/badger-utils'
 
 const green = color('green');

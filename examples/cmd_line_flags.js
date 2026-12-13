@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cmdLineFlags } from '../src/Badger.js';
+import { cmdLineFlags } from '@abw/badger';
 
 const { flags, args } = cmdLineFlags();
 console.log('flags:', flags);

@@ -19,7 +19,7 @@ export default defineConfig({
   build: {
     sourcemap: true,
     lib: {
-      entry: 'src/Badger.js',
+      entry: 'src/Badger.ts',
       name: '@abw/badger',
       // ESM only
       formats: ['es'],

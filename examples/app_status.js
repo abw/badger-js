@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { prompt, appStatus } from '../src/Badger.js';
+import { prompt, appStatus } from '@abw/badger';
 
 const app = appStatus(
   async () => {

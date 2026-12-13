@@ -1,5 +1,5 @@
 import test from '../../helpers/ava-vitest'
-import { config } from '../../../src/Badger.js'
+import { config } from '../../../src/Badger'
 import { bin } from '@abw/badger-filesystem'
 
 // current directory where this script is located

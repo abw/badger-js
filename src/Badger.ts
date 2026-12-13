@@ -10,3 +10,7 @@ export * from './Badger/Workspace.js';
 export * from '@abw/badger-filesystem'
 export * from '@abw/badger-codecs'
 
+// @abw/badger-codecs also exports a Config type (a codec config function).
+// The explicit export makes Config unambiguously the class from this package.
+export { Config } from './Badger/Config.js';
+

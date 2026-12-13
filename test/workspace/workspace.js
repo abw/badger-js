@@ -1,5 +1,5 @@
 import test from '../helpers/ava-vitest'
-import { workspace } from '../../src/Badger.js'
+import { workspace } from '../../src/Badger'
 import { bin } from '@abw/badger-filesystem'
 
 const DEBUG = false;

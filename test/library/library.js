@@ -1,5 +1,5 @@
 import test from '../helpers/ava-vitest'
-import { library } from '../../src/Badger.js'
+import { library } from '../../src/Badger'
 import { bin } from '@abw/badger-filesystem'
 import { splitList } from '@abw/badger-utils'
 
