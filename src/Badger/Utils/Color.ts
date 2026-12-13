@@ -1,8 +1,41 @@
-import { isObject, splitList } from "@abw/badger-utils";
+import { splitList } from "@abw/badger-utils";
+
+/**
+ * Basic ANSI color names.
+ */
+export type ColorName =
+  'black' | 'red' | 'green' | 'yellow' | 'blue' |
+  'magenta' | 'cyan' | 'grey' | 'white'
+
+/**
+ * A color: a name (`red`), a name with a `bright` or `dark` prefix
+ * (`bright red`), a hex string (`#ff8000`) or comma/whitespace separated
+ * RGB values (`255,128,0`).  Any string is accepted; the named forms are
+ * listed so that editors can suggest them.
+ */
+export type ColorString =
+  | ColorName
+  | `bright ${ColorName}`
+  | `dark ${ColorName}`
+  | (string & {})
+
+/**
+ * A color string for the foreground, or an object with foreground and/or
+ * background colors.
+ */
+export type ColorSpec = ColorString | { fg?: ColorString, bg?: ColorString }
+
+/**
+ * A function which wraps text in ANSI escape codes for a color.
+ */
+export type ColorFunction = (...text: unknown[]) => string
+
+export type ColorBase = 'fg' | 'bg'
+type RGB = { r: number | string, g: number | string, b: number | string }
 
 const ANSIStart  = '\u001B[';
 const ANSIEnd    = 'm';
-const ANSIColors = {
+const ANSIColors: Record<string, number> = {
   reset:    0,
   bold:     1,
   bright:   1,
@@ -19,19 +52,19 @@ const ANSIColors = {
   fg:      30,
   bg:      40,
 };
-const ANSIRGB = {
+const ANSIRGB: Record<ColorBase, (rgb: RGB) => string> = {
   fg: rgb => `38;2;${rgb.r};${rgb.g};${rgb.b}`,
   bg: rgb => `48;2;${rgb.r};${rgb.g};${rgb.b}`,
 }
 
-const isRGB = color => {
-  const triple = splitList(color)
+const isRGB = (color: string): RGB | null => {
+  const triple = splitList(color) as string[]
   return triple.length === 3
     ? { r: triple[0], g: triple[1], b: triple[2]}
     : null
 }
 
-const isHex = color => {
+const isHex = (color: string): RGB | null => {
   const match = color.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i)
   return match
     ? {
@@ -42,20 +75,19 @@ const isHex = color => {
     : null;
 }
 
-const ANSIescapeCodes = (color, base='fg') => {
-  let   codes = [ ];
-  let   pair  = color.split(/ /, 2);
-  const hue   = pair.pop();
+const ANSIescapeCodes = (color: string, base: ColorBase | false = 'fg') => {
+  const codes: number[] = [ ];
+  const pair  = color.split(/ /, 2);
+  const hue   = pair.pop() as string;
   const code  = (base ? ANSIColors[base] : 0) + ANSIColors[hue];
   codes.push(code);
   if (pair.length) {
-    const shade = pair.length ? pair.shift() : 'dark';
-    codes.push(ANSIColors[shade])
+    codes.push(ANSIColors[pair[0]])
   }
   return ANSIStart + codes.join(';') + ANSIEnd;
 }
 
-const ANSIRGBescapeCodes = (color, base='fg') =>
+const ANSIRGBescapeCodes = (color: RGB, base: ColorBase = 'fg') =>
   ANSIStart + ANSIRGB[base](color) + ANSIEnd;
 
 
@@ -64,9 +96,9 @@ const ANSIRGBescapeCodes = (color, base='fg') =>
  * name, e.g. `red`, `green`, etc., or a color prefixed with `bright` or `dark`,
  * e.g. `bright red`, `dark green`, etc.  An optional section argument can be
  * set to `fg` (default) to set a foreground color or `bg` for a background color.
- * @param {String} color - color name with optional modifier prefix
- * @param {String} [base='fg'] - `fg` or `bg` to set foreground or background color respectively
- * @return {String} ANSI escape code string
+ * @param color - color name with optional modifier prefix
+ * @param [base='fg'] - `fg` or `bg` to set foreground or background color respectively
+ * @return ANSI escape code string
  * @example
  * const str = escapeCode('red')
  * @example
@@ -74,20 +106,18 @@ const ANSIRGBescapeCodes = (color, base='fg') =>
  * @example
  * const str = escapeCode('bright red', 'bg')
  */
-export const ANSIescapeCode = (color, base='fg') => {
+export const ANSIescapeCode = (color: ColorString, base: ColorBase | false = 'fg'): string => {
   const rgb = isHex(color) || isRGB(color)
   return rgb
-    ? ANSIRGBescapeCodes(rgb, base)
+    ? ANSIRGBescapeCodes(rgb, base || 'fg')
     : ANSIescapeCodes(color, base)
 }
 
 /**
  * Returns an ANSI escape code for a color string or combination of foreground and
  * background colors.
- * @param {String|Object} colors - either a simple color name or object contain foreground and background colors
- * @param {String} [colors.fg] - foreground color
- * @param {String} [colors.fg] - background color
- * @return {String} ANSI escape code string
+ * @param colors - either a simple color name or object contain foreground and background colors
+ * @return ANSI escape code string
  * @example
  * const str = escape('red')
  * @example
@@ -95,9 +125,9 @@ export const ANSIescapeCode = (color, base='fg') => {
  * @example
  * const str = escape({ fg: 'bright yellow', bg: 'blue' })
  */
-export const ANSIescape = (colors={}) => {
-  const col = isObject(colors) ? colors : { fg: colors };
-  let escapes = [ ];
+export const ANSIescape = (colors: ColorSpec = {}): string => {
+  const col = typeof colors === 'string' ? { fg: colors } : colors;
+  const escapes: string[] = [ ];
   if (col.bg) {
     escapes.push(ANSIescapeCode(col.bg, 'bg'));
   }
@@ -109,37 +139,37 @@ export const ANSIescape = (colors={}) => {
 
 /**
  * Returns an ANSI escape code to reset all colors.
- * @return {String} ANSI escape reset string
+ * @return ANSI escape reset string
  */
 export const ANSIresetCode = ANSIescapeCode('reset', false)
 
 
 /**
  * Returns an ANSI escape code to reset all colors.
- * @return {String} ANSI escape reset string
+ * @return ANSI escape reset string
  */
 export const ANSIreset = () => ANSIresetCode
 
 /**
  * Returns a function to display strings in a particular color.
- * @param {String} colors - color(s) to display string
- * @return {Function} function to display strings in the pre-defined color(s)
+ * @param colors - color(s) to display string
+ * @return function to display strings in the pre-defined color(s)
  */
-export const color = (colors) =>
+export const color = (colors: ColorSpec): ColorFunction =>
   (...text) => ANSIescape(colors) + text.join('') + ANSIresetCode;
 
 /**
  * Expand an object of color names into color functions.
- * @param {Object} palette - mapping arbitrary keys to color names
- * @return {Object} object mapping keys to color functions
+ * @param palette - mapping arbitrary keys to color names
+ * @return object mapping keys to color functions
  */
-export const palette = palette =>
-  Object.entries(palette).reduce(
+export const palette = <K extends string>(palette: Record<K, ColorSpec>): Record<K, ColorFunction> =>
+  (Object.entries(palette) as [K, ColorSpec][]).reduce(
     (palette, [key, value]) => {
       palette[key] = color(value)
       return palette
     },
-    { }
+    { } as Record<K, ColorFunction>
   )
 
 export const black         = color('black');

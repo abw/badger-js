@@ -131,11 +131,22 @@ Each phase is one or a few commits on `ts`, and tests pass at the end of each.
 ### Phase 3 — Convert leaf utilities (no internal deps)
 `Misc`, `Exit`, `AppStatus`, `Color`, `DataPath`, `Params`, `CmdLine`.
 
-- `Color`: introduce `ColorName` and `ColorSpec = ColorName | { fg?: ColorName; bg?: ColorName }`
-  types; the palette tables become `Record<…, number>`.
-- `DataPath`: `dataPath(data: unknown, path: string): unknown`. Callers narrow
-  the result.
-- `Params`, `CmdLine`: type the parsed-argument shapes.
+**Done.** What was actually done:
+- `Color`:
+  - `ColorString` covers named colours, their `bright …` and `dark …`
+    variants, and any other string (hex, `r,g,b`). Editors suggest the names,
+    and any string is still accepted.
+  - `ColorSpec` is a `ColorString` or `{ fg?, bg? }`.
+  - New `ColorFunction` type; `palette()` is generic over its keys.
+- `DataPath`: `dataPath<T = unknown>(data, path): T`, so callers can name the
+  result type. Also exports `DataPathPart` and `DataPathOptions`.
+- `Params`: `requiredParam<T = unknown>()`, plus `Params` and `ParamNames`
+  types.
+- `CmdLine`: `CmdLineFlagsConfig` (with `others` as a union of the four
+  modes), `CmdLineFlags`, `CmdLineFlagHandler` and `CmdLineFlagsResult`.
+- `Exit`: `exit`, `quit` and `abort` return `never`.
+- Behaviour check: 86 calls across these functions give the same results
+  with the old rollup build and the new one.
 
 ### Phase 4 — Debug and the interactive utilities
 `Debug`, `Prompt`, `Progress`, `Dotenv`, `Options`, `Watch`, `Setup`.

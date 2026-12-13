@@ -1,9 +1,24 @@
 import { fail, isArray, noValue } from "@abw/badger-utils";
 
 /**
+ * Options for a data path part: `maybe` (a leading `?`) returns the data
+ * so far if the part has no value, `optional` (a trailing `?`) returns
+ * `undefined`.
+ */
+export type DataPathOptions = {
+  maybe?: boolean,
+  optional?: boolean,
+}
+
+/**
+ * A part of a data path: a key, or a key with options.
+ */
+export type DataPathPart = string | [string, DataPathOptions]
+
+/**
  * Characters that can be escaped in quoted strings.
  */
-const quotedEscapes = {
+const quotedEscapes: Record<string, string> = {
   b: "\b",
   f: "\f",
   n: "\n",
@@ -17,9 +32,9 @@ const quotedEscapes = {
 
 /**
  * Match a double quoted string and expand escaped characters
- * @param {String} [string] - the string to match
+ * @param string - the string to match
  */
-export const matchDoubleQuotedString = string => {
+export const matchDoubleQuotedString = (string: string): string | null => {
   const regex = /^"((?:\\[\\"bfnrtv]|.)*?)"$/
   const match = string.match(regex);
   return match
@@ -29,9 +44,9 @@ export const matchDoubleQuotedString = string => {
 
 /**
  * Match a single quoted string and expand escaped characters
- * @param {String} [string] - the string to match
+ * @param string - the string to match
  */
-export const matchSingleQuotedString = string => {
+export const matchSingleQuotedString = (string: string): string | null => {
   const regex = /^'((?:\\[\\'bfnrtv]|.)*?)'$/
   const match = string.match(regex);
   return match
@@ -41,12 +56,12 @@ export const matchSingleQuotedString = string => {
 
 /**
  * Split a data path into component parts
- * @param {String} [path] - the path to split
+ * @param path - the path to split
  */
-export const splitDataPath = path => {
-  let parts = [ ];
-  let part;
-  let match;
+export const splitDataPath = (path: string): DataPathPart[] => {
+  const parts: DataPathPart[] = [ ];
+  let part: string;
+  let match: RegExpMatchArray | null;
 
   while (path.length) {
     let maybe;
@@ -80,7 +95,7 @@ export const splitDataPath = path => {
       path = path.slice(part.length)
     }
     else {
-      fail(`Can't parse data path: ${path}`);
+      return fail(`Can't parse data path: ${path}`);
     }
 
     if (path.match(/^(\?)/)) {
@@ -103,30 +118,30 @@ export const splitDataPath = path => {
 
 /**
  * Traverse a data structure using a path.
- * @param {Object} [data] - the data to traverse
- * @param {String} [path] - the data path
+ * @param data - the data to traverse
+ * @param path - the data path
+ * @return the value at the end of the path; the type parameter `T` lets
+ * the caller say what that is
  */
-export const dataPath = (data, path) => {
+export const dataPath = <T = unknown>(data: unknown, path: string): T => {
   let root  = data;
-  let parts = splitDataPath(path);
-  let done  = [ ];
-  // console.log('parts: ', parts);
+  const parts = splitDataPath(path);
+  const done: string[] = [ ];
 
-  for (let part of parts) {
-    const [word, opts] = isArray(part) ? part : [part, {}];
-    const next = root[word]
-    // root = root[word];
+  for (const part of parts) {
+    const [word, opts] = isArray(part) ? part : [part, {} as DataPathOptions];
+    const next = (root as Record<string, unknown>)[word]
     done.push(word);
     if (noValue(next)) {
       if (opts.maybe) {
-        return root;
+        return root as T;
       }
       if (opts.optional) {
-        return undefined;
+        return undefined as T;
       }
       fail("No value for data at path: ", done.join('/'));
     }
     root = next
   }
-  return root;
+  return root as T;
 }
