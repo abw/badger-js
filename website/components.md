@@ -38,7 +38,8 @@ that.
 
 ```js
 #!/usr/bin/env node
-import { bin, workspace } from '@abw/badger'
+import { workspace } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 // create a workspace based on the parent directory
 const myspace = workspace(

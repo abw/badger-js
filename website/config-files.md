@@ -51,7 +51,8 @@ load configuration files from the `config` directory
 located alongside it then you can do something like this:
 
 ```js
-import { bin, Config } from '@abw/badger'
+import { Config } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 const configDir = new Config(
   bin().parent().dir('config')
@@ -61,7 +62,8 @@ const configDir = new Config(
 Or more succinctly like this:
 
 ```js
-import { bin, Config } from '@abw/badger'
+import { Config } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 const configDir = new Config(
   bin().dir('../config')
@@ -78,7 +80,8 @@ For example if you want to read configuration files from your project root
 directory and/or a `config` directory then you could do this:
 
 ```js
-import { bin, Config } from '@abw/badger'
+import { Config } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 const rootDir = bin().parent()
 

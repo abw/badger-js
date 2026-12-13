@@ -19,7 +19,8 @@ is `bin/setup.js`.  It should look something like this:
 
 ```js
 #!/usr/bin/env node
-import { bin, setup } from '@abw/badger'
+import { setup } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 await setup({
   rootDir: bin().up(),
