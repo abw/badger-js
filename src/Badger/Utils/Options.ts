@@ -1,8 +1,96 @@
 import process from 'node:process';
 import prompter from 'prompts'
 import { Command } from 'commander';
-import { color } from './Color.js';
+import { color, ColorSpec } from './Color.js';
 import { fail, hasValue, splitList } from '@abw/badger-utils';
+
+/**
+ * Colours and spacing used for sections and answers.
+ */
+export type OptionsStyle = {
+  titleColor?: ColorSpec,
+  underlineColor?: ColorSpec,
+  infoColor?: ColorSpec,
+  tickColor?: ColorSpec,
+  questionColor?: ColorSpec,
+  answerColor?: ColorSpec,
+  /** add blank lines around sections (default: `true`) */
+  newlines?: boolean,
+}
+
+/**
+ * A command line option, or a section heading if it has a `title` or `info`
+ * and no `name`.  Any other properties are passed on to the prompts package.
+ */
+export type OptionSpec = OptionsStyle & {
+  /** long option name, e.g. `database` for `--database` */
+  name?: string,
+  /** short option, e.g. `d` for `-d` */
+  short?: string,
+  /** description for the help */
+  about?: string,
+  /** prompt type (see the prompts package), default `text` */
+  type?: string,
+  /** argument pattern for the help, e.g. `<path>` (defaults to `<type>`) */
+  pattern?: string,
+  /** default value */
+  default?: unknown,
+  /** commander argument handler */
+  handler?: (value: string, previous: unknown) => unknown,
+  /** set `false` if there is no command line argument for the option */
+  arg?: boolean,
+  /** question to prompt the user with; no prompt if omitted */
+  prompt?: string,
+  /** the user must enter a value */
+  required?: boolean,
+  /** validation function: return `true` or an error message */
+  validate?: (value: unknown) => boolean | string | Promise<boolean | string>,
+  /** choices for a `select` */
+  choices?: prompter.Choice[],
+  /** section title */
+  title?: string,
+  /** section information */
+  info?: string,
+  [key: string]: unknown,
+}
+
+/**
+ * A command: e.g. `start` in `script.js start <service>`.
+ */
+export type CommandSpec = {
+  name: string,
+  about?: string,
+  type?: string,
+  pattern?: string,
+  /** named arguments, as an Array or whitespace/comma delimited string */
+  arguments?: string | string[],
+}
+
+export type OptionsConfig = {
+  /** program name for the help */
+  name?: string,
+  /** program version: adds `-V` / `--version` */
+  version?: string,
+  /** program description for the help */
+  description?: string,
+  /** add `-y` / `--yes` to accept default answers */
+  yes?: boolean,
+  /** add `-v` / `--verbose` */
+  verbose?: boolean,
+  /** add `-q` / `--quiet` */
+  quiet?: boolean,
+  /** colour for verbose messages */
+  verboseColor?: ColorSpec,
+  /** message when a required value is missing */
+  invalid?: string,
+  options?: OptionSpec[],
+  commands?: CommandSpec[],
+}
+
+/**
+ * The values from the command line, answers and commands.
+ */
+export type OptionsValues = Record<string, unknown>
 
 export const defaults = {
   verboseColor:     'magenta',
@@ -15,8 +103,8 @@ export const defaults = {
   sectionNewlines:  true
 };
 
-export const options = async config => {
-  const vcol = color(options.verboseColor || defaults.verboseColor);
+export const options = async (config: OptionsConfig): Promise<OptionsValues | undefined> => {
+  const vcol = color((options as unknown as OptionsConfig).verboseColor || defaults.verboseColor);
   const command = new Command;
 
   // set command name, description and version
@@ -66,7 +154,7 @@ export const options = async config => {
         const type    = option.type;
         const pattern = option.pattern || (hasValue(type) ? `<${type}>` : undefined);
         let string    = `--${name}`;
-        let args      = [];
+        const args: unknown[] = [];
         if (hasValue(short)) {
           string = `-${short}, ${string}`;
         }
@@ -83,11 +171,12 @@ export const options = async config => {
         if (hasValue(deflt)) {
           args.push(deflt);
         }
-        command.option(...args)
+        // arguments are positional, so only those provided are passed
+        (command.option as (...args: unknown[]) => Command)(...args)
       }
     )
 
-  let commands = { };
+  const commands: OptionsValues = { };
 
   config.commands?.forEach(
     option => {
@@ -95,9 +184,9 @@ export const options = async config => {
       const about   = option.about;
       const type    = option.type;
       const pattern = option.pattern || (hasValue(type) ? `<${type}>` : undefined);
-      let   args    = [];
-      let   string  = name;
-      let   cmd     = command.command(string)
+      const args: string[] = [];
+      const string  = name;
+      const cmd     = command.command(string)
       if (hasValue(pattern)) {
         cmd.argument(pattern);
       }
@@ -105,7 +194,7 @@ export const options = async config => {
         cmd.description(about);
       }
       if (hasValue(option.arguments)) {
-        splitList(option.arguments).forEach(
+        (splitList(option.arguments) as string[]).forEach(
           argument => {
             args.push(matchArgName(argument));
             cmd.argument(argument)
@@ -113,20 +202,18 @@ export const options = async config => {
         )
       }
       cmd.action(
-        (...values) => {
+        (...values: unknown[]) => {
           commands[name] = args.length
             ? args.reduce(
               (opts, arg) => {
                 opts[arg] = values.shift()
                 return opts;
               },
-              { }
+              { } as Record<string, unknown>
             )
             : values[0]
         }
       )
-      //console.log({ args });
-      //command.command(...args)
     }
   )
 
@@ -148,18 +235,18 @@ export const options = async config => {
   }
 
   // build up the list of prompts for interactive questions
-  let prompts = [ ];
+  const prompts: prompter.PromptObject[] = [ ];
   config.options?.forEach(
     option => {
       const type     = option.type || 'text';
-      const name     = option.name;
+      const name     = option.name as string;
       const prompt   = option.prompt;
       const noArg    = hasValue(option.arg) && ! option.arg;
       const validate = option.validate ||
         (option.required
-          ? value => (hasValue(value) && value.toString().length)
-            ? true
-            : (options.invalid || `You must enter a value for ${name}`)
+          ? (value: unknown) => (hasValue(value) && String(value).length)
+              ? true
+              : ((options as unknown as OptionsConfig).invalid || `You must enter a value for ${name}`)
           : undefined
         )
 
@@ -171,10 +258,10 @@ export const options = async config => {
       if (type === 'select' && hasValue(initial)) {
         if (! Number.isInteger(initial)) {
           // console.log('looking up select option for [%s]', initial);
-          initial = option.choices?.findIndex( i => i.value === initial );
-          if (initial < 0) {
-            initial = 0;
-          }
+          const index = option.choices?.findIndex( i => i.value === initial );
+          initial = (index === undefined || index >= 0)
+            ? index
+            : 0;
         }
       }
 
@@ -194,7 +281,7 @@ export const options = async config => {
             message: prompt,
             initial: initial,
             validate: validate,
-          },
+          } as prompter.PromptObject,
         )
       }
       else if (option.title || option.info) {
@@ -204,7 +291,7 @@ export const options = async config => {
               quiet || section(option);
               return false;
             }
-          }
+          } as unknown as prompter.PromptObject
         );
       }
     }
@@ -229,15 +316,15 @@ export const options = async config => {
       }
 }
 
-function matchArgName(argument) {
+function matchArgName(argument: string): string {
   const match = argument.match(/(\w+)/);
   if (! match) {
-    fail("Can't parse argument name: ", argument);
+    return fail("Can't parse argument name: ", argument);
   }
   return match[1];
 }
 
-export const section = option => {
+export const section = (option: OptionsStyle & { title?: string, info?: string }) => {
   const title = option.title;
   const tcol  = color(option.titleColor || defaults.titleColor);
   const ucol  = color(option.underlineColor || defaults.underlineColor);
@@ -254,11 +341,9 @@ export const section = option => {
   }
 }
 
-export const answer = option => {
+export const answer = (option: OptionsStyle & { question: string, answer: unknown }) => {
   const tcol  = color(option.tickColor || defaults.tickColor);
   const qcol  = color(option.questionColor || defaults.questionColor);
   const acol  = color(option.answerColor || defaults.answerColor);
   process.stdout.write(tcol("✔ ") + qcol(option.question) + " " + acol(option.answer) + "\n");
 }
-
-// export default options

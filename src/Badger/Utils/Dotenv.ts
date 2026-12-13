@@ -8,25 +8,48 @@
 //   * adding to process.env van be disabled
 //
 
-import { bin, cwd, dir, file } from '@abw/badger-filesystem'
+import { bin, cwd, dir, file, Directory } from '@abw/badger-filesystem'
 import { fail } from '@abw/badger-utils'
 import process from 'node:process'
 
 const DOT_ENV = '.env'
 const LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg
 
+/**
+ * Environment variables loaded from a .env file.
+ */
+export type DotenvVars = Record<string, string>
+
+export type FindDotenvOptions = {
+  /** name of the .env file (default: `.env`) */
+  filename?: string,
+  /** directories to search in (default: the script directory and the current working directory) */
+  dirs?: (string | Directory)[],
+  /** look in parent directories too (default: `true`) */
+  walkup?: boolean,
+}
+
+export type DotenvOptions = FindDotenvOptions & {
+  /** explicit path to .env file */
+  path?: string,
+  /** add environment to process.env (default: `true`) */
+  addToProcessEnv?: boolean,
+  /** enable debugging messages */
+  debug?: boolean,
+}
+
 export async function findDotenv({
   filename = DOT_ENV,
   dirs = [ bin(), cwd() ],
   walkup = true
-}) {
-  const lookedIn = { }
+}: FindDotenvOptions = { }): Promise<string> {
+  const lookedIn: Record<string, boolean> = { }
   const search = dirs.map(
     d => dir(d)
   )
 
   while (search.length) {
-    const d = search.shift()
+    const d = search.shift() as Directory
 
     if (! lookedIn[d.path()]) {
       lookedIn[d.path()] = true
@@ -40,11 +63,11 @@ export async function findDotenv({
       }
     }
   }
-  fail(`Cannot locate ${DOT_ENV} file in any parent directory of ${dirs.join(', ')}`)
+  return fail(`Cannot locate ${DOT_ENV} file in any parent directory of ${dirs.join(', ')}`)
 }
 
-export function parseDotenv(text) {
-  const env = { }
+export function parseDotenv(text: string | Buffer): DotenvVars {
+  const env: DotenvVars = { }
 
   // Convert buffer to string and standardise line endings
   const lines = text.toString().replace(/\r\n?/mg, '\n')
@@ -81,16 +104,8 @@ export function parseDotenv(text) {
  * file in the source directory of the running script and/or the current
  * working directory, or the closest parent directory of either of those
  * that contains one.
- * @async
- * @function dotenv
- * @param {Object}  [options] - configuration options
- * @param {String}  [options.path] - explicit path to .env file
- * @param {String}  [options.filename] - alternate name for .env file
- * @param {Array}   [options.dirs] - array of directories to search in (default: bin() and cwd())
- * @param {Boolean} [options.walkup] - walkup from search directories to parent directories (default: true)
- * @param {Boolean} [options.addToProcessEnv] - add environment to process.env (default: true)
- * @param {Boolean} [options.debug] - enable debugging messages
- * @return {Object} the loaded environment variables
+ * @param [options] - configuration options
+ * @return the loaded environment variables
  * @example
  * dotenv()
  * @example
@@ -110,7 +125,7 @@ export async function dotenv({
   dirs,
   addToProcessEnv=true,
   debug=false
-} = { }) {
+}: DotenvOptions = { }): Promise<DotenvVars> {
   path ||= await findDotenv({ filename, dirs })
   if (debug) {
     console.log(`Loading environment from ${path}`)
@@ -119,7 +134,7 @@ export async function dotenv({
   if (! await f.exists()) {
     fail(`Specified environment file does not exist: ${path}`)
   }
-  const text = await f.read()
+  const text = await f.read<string>()
   const env = parseDotenv(text)
 
   if (debug) {
@@ -135,4 +150,3 @@ export async function dotenv({
 
   return env
 }
-

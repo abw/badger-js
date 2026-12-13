@@ -1,23 +1,57 @@
 import { now } from '@abw/badger-timestamp';
 import { isInteger, isString } from '@abw/badger-utils';
-import { addDebug } from './Debug.js';
-import { color } from './Color.js';
+import { addDebug, DebugFunction } from './Debug.js';
+import { color, ColorFunction, ColorSpec } from './Color.js';
 import process from 'node:process';
 
-export const charTypes = {
+/**
+ * Maps a character type (e.g. `border`) to the characters of that type.
+ * Characters that aren't listed are `foreground`.
+ */
+export type ProgressCharTypes = Record<string, string>
+
+/**
+ * Maps a character type to a color.
+ */
+export type ProgressColours = Record<string, ColorSpec>
+
+/**
+ * A progress picture: its source text and character types.
+ */
+export type ProgressPicture = {
+  source: string,
+  charTypes?: ProgressCharTypes,
+}
+
+export type ProgressOptions = {
+  /** number of steps to complete (default: 100) */
+  size?: number,
+  /** show elapsed time at the end of each line (default: false) */
+  elapsed?: boolean,
+  /** a picture, or just its source text */
+  picture?: ProgressPicture | string,
+  /** colours for character types */
+  colours?: ProgressColours,
+  /** alias for colours */
+  colors?: ProgressColours,
+  /** enable debugging (and disable the picture) */
+  debug?: boolean,
+}
+
+export const charTypes: ProgressCharTypes = {
   border: '┌─┐│└─┘|-',
   background: '+∙',
   fill: '*',
 };
 
-export const colours = {
+export const colours: ProgressColours = {
   border:     'green',
   background: 'dark grey',
   foreground: 'blue',
   fill:       'bright yellow'
 };
 
-export const picture = {
+export const picture: ProgressPicture = {
   charTypes,
   source: `
 ┌────────────────────────────────────────────────────────────────┐
@@ -67,7 +101,7 @@ const defaults = {
   colours
 }
 
-export function preparePicture(config) {
+export function preparePicture(config: ProgressPicture) {
   const { source, charTypes={ background: '' } } = config
   const picture  = source.trim() + "\n";
   const length   = picture.length;
@@ -80,7 +114,7 @@ export function preparePicture(config) {
         );
         return types
       },
-      { }
+      { } as Record<string, string>
     )
   const lineLength = source
     .split("\n")
@@ -91,17 +125,21 @@ export function preparePicture(config) {
   return { picture, length, lineLength, charType };
 }
 
-export function prepareColours(colours) {
+export function prepareColours(colours: ProgressColours): Record<string, ColorFunction> {
   return Object.entries(colours).reduce(
     (formatters, [type, colour]) => {
       formatters[type] = color(colour);
       return formatters;
     },
-    { }
+    { } as Record<string, ColorFunction>
   )
 }
 
-export function formatPicture(config) {
+export function formatPicture(config: {
+  picture: string,
+  charType?: Record<string, string>,
+  colours?: Record<string, ColorFunction>,
+}): string {
   const { picture, charType={}, colours={} } = config;
   return picture
     .split('')
@@ -115,7 +153,7 @@ export function formatPicture(config) {
     .join('')
 }
 
-export function formatElapsed(elapsed) {
+export function formatElapsed(elapsed: number): string {
   const s = elapsed % 60;
   const m = Math.floor(elapsed / 60);
   const h = Math.floor(elapsed / 3600);
@@ -123,8 +161,25 @@ export function formatElapsed(elapsed) {
 }
 
 export class Progress {
-  constructor(params={}) {
-    const config = {
+  size:        number
+  picture:     string
+  pixels:      string[]
+  length:      number
+  lineLength:  number
+  charType:    Record<string, string>
+  colours:     Record<string, ColorFunction>
+  count:       number
+  lastCount:   number
+  lastPixel:   number
+  startTime:   number
+  elapsed:     number
+  elapsedCol:  ColorFunction
+  showElapsed: boolean
+  debugging:   boolean | undefined
+  declare debug: DebugFunction
+
+  constructor(params: ProgressOptions | number = {}) {
+    const config: ProgressOptions & Required<Pick<ProgressOptions, 'size' | 'elapsed' | 'picture' | 'colours'>> = {
       ...defaults,
       ...(
         // you wouldn't believe the number of times I've tried to create a
@@ -160,7 +215,7 @@ export class Progress {
     addDebug(this, debug, 'Progress > ', 'blue');
   }
 
-  progress(n=1) {
+  progress(n: number = 1): string {
     this.count += n;
 
     const time     = now().epochSeconds();
@@ -180,7 +235,7 @@ export class Progress {
     }
   }
 
-  remains() {
+  remains(): string {
     this.count  = this.size;
     const start = this.lastPixel;
     const end   = this.length;
@@ -192,7 +247,7 @@ export class Progress {
       return '';
     }
   }
-  pictureSegment(start, end) {
+  pictureSegment(start: number, end: number): string {
     if (this.debugging) {
       return '';
     }
@@ -206,7 +261,7 @@ export class Progress {
     // this.picture.substring(start, end);
     if (this.showElapsed && slice.match("\n")) {
       const lines = slice.split("\n");
-      const last = lines.pop();
+      const last = lines.pop() as string;
       slice = lines
         .map( line => line + ` ` + this.elapsedCol(formatElapsed(this.elapsed)) )
         .join("\n")
@@ -215,15 +270,15 @@ export class Progress {
     return slice;
   }
 
-  printProgress(n=1) {
+  printProgress(n: number = 1): void {
     process.stdout.write(this.progress(n));
   }
 
-  printRemains() {
+  printRemains(): void {
     process.stdout.write(this.remains());
   }
 }
 
-export const progress = config => new Progress(config);
+export const progress = (config?: ProgressOptions | number) => new Progress(config);
 
 export default progress

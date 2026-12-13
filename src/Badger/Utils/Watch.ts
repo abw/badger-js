@@ -1,15 +1,47 @@
 #!/usr/bin/env node
 import chokidar from 'chokidar'
 import process from 'node:process'
-import kidproc from 'node:child_process'
+import kidproc, { ChildProcess } from 'node:child_process'
 import { file } from '@abw/badger-filesystem'
 import { debounce, doNothing, sleep } from '@abw/badger-utils'
 import { quit, abort, exit } from './Exit.js'
 import { cmdLineFlags } from './CmdLine.js'
-import { palette } from './Color.js'
+import { palette, ColorFunction, ColorSpec } from './Color.js'
 
-const defaults = {
-  script: process.argv[1].split('/').at(-1),
+/**
+ * Colour names used by the watcher.
+ */
+export type WatchColorName =
+  'prefix' | 'error' | 'watcher' | 'section' | 'program' | 'arg' | 'args' |
+  'debug' | 'command' | 'scanning' | 'watching' | 'change' | 'starting' |
+  'stopping' | 'stopped' | 'failed'
+
+export type WatchOptions = {
+  /** script name for the help (default: the name of the running script) */
+  script?: string,
+  /** prefix for verbose messages */
+  prefix?: string,
+  /** colours to change */
+  colors?: Partial<Record<WatchColorName, ColorSpec>>,
+}
+
+export type WatchColors = Record<WatchColorName, ColorFunction>
+
+export type WatchConfig = Required<Omit<WatchOptions, 'colors'>> & {
+  colors: WatchColors,
+}
+
+export type WatchCmdLine = {
+  watch: string[],
+  restart?: boolean,
+  verbose?: boolean,
+  progText: string,
+  program: string,
+  programArgs: string[],
+}
+
+const defaults: Required<WatchOptions> & { colors: Record<WatchColorName, ColorSpec> } = {
+  script: (process.argv[1] as string).split('/').at(-1) as string,
   prefix: 'watcher >',
   colors: {
     prefix:   'dark grey',
@@ -31,7 +63,7 @@ const defaults = {
   }
 };
 
-export async function watch(options) {
+export async function watch(options?: WatchOptions) {
   const { config, cmdLine } = watcherFunctions(options)
   const cmdOptions = await cmdLine()
   const { watch, restart, program, programArgs } = cmdOptions
@@ -39,7 +71,7 @@ export async function watch(options) {
     scanning, watching, starting, stopping, failed, stopped, change
   } = watcherStatus({ ...config, ...cmdOptions })
 
-  let child
+  let child: ChildProcess | null = null
   let ready = false
 
   scanning()
@@ -74,7 +106,8 @@ export async function watch(options) {
           sleep(500).then(start)
         }
         else {
-          exit(code)
+          // code is only null if there's a signal, handled above
+          exit(code ?? 0)
         }
       }
     )
@@ -116,12 +149,12 @@ export async function watch(options) {
   )
 }
 
-export const watcherFunctions = (props) => {
-  const config = { ...defaults, ...props };
-  const colors = config.colors = palette({
+export const watcherFunctions = (props?: WatchOptions) => {
+  const colors = palette({
     ...defaults.colors,
-    ...config.colors
+    ...props?.colors
   })
+  const config: WatchConfig = { ...defaults, ...props, colors };
 
   const helpText = watcherHelpText(config)
 
@@ -129,11 +162,11 @@ export const watcherFunctions = (props) => {
     helpText()
   )
 
-  const barf = error => abort(
+  const barf = (error: string) => abort(
     helpText(error)
   )
 
-  const cmdLine = async () => {
+  const cmdLine = async (): Promise<WatchCmdLine> => {
     const { flags, args } = cmdLineFlags(
       {
         options: 'watch restart verbose help',
@@ -147,11 +180,11 @@ export const watcherFunctions = (props) => {
         on: {
           help,
           watch: (name, arg, args, flags) => {
-            flags.watch ||= [ ]
+            const watch = (flags.watch ||= [ ]) as string[]
             if (! args.length) {
               barf(`The -w option expects an argument!`)
             }
-            flags.watch.push(args.shift())
+            watch.push(args.shift() as string)
             return true
           }
         }
@@ -163,7 +196,7 @@ export const watcherFunctions = (props) => {
     if (args.length < 1) {
       barf('No program specified to run!')
     }
-    if (! flags.watch?.length) {
+    if (! (flags.watch as string[] | undefined)?.length) {
       barf('Nothing specified to watch!')
     }
     if (! await file(program).exists()) {
@@ -171,14 +204,17 @@ export const watcherFunctions = (props) => {
     }
 
     return  {
-      ...flags, progText, program, programArgs
+      ...flags, watch: flags.watch as string[], progText, program, programArgs
     }
   }
 
   return { config, colors, helpText, help, barf, cmdLine }
 }
 
-export const watcherStatus = ({ verbose, colors, prefix, progText }) => {
+export const watcherStatus = (
+  { verbose, colors, prefix, progText }:
+  { verbose?: boolean, colors: WatchColors, prefix: string, progText: string }
+) => {
   const scanning = () => verbose
     ? console.log(
       colors.prefix(prefix),
@@ -186,7 +222,7 @@ export const watcherStatus = ({ verbose, colors, prefix, progText }) => {
     )
     : doNothing
 
-  const watching = paths => verbose
+  const watching = (paths: string[]) => verbose
     ? paths.forEach(
       path => console.log(
         colors.prefix(prefix),
@@ -196,7 +232,7 @@ export const watcherStatus = ({ verbose, colors, prefix, progText }) => {
     )
     : doNothing
 
-  const change = (event, path) => verbose
+  const change = (event: string, path: string) => verbose
     ? console.log(
       colors.prefix(prefix),
       colors.change(`${event}`.padEnd(9)),
@@ -220,7 +256,7 @@ export const watcherStatus = ({ verbose, colors, prefix, progText }) => {
     )
     : doNothing
 
-  const failed = code => verbose
+  const failed = (code: number) => verbose
     ? console.log(
       colors.prefix(prefix),
       colors.failed(`failed ${code}`),
@@ -243,10 +279,12 @@ export const watcherStatus = ({ verbose, colors, prefix, progText }) => {
 
 }
 
-export const watcherHelpText = ({ colors, script }) => {
+export const watcherHelpText = (
+  { colors, script }: { colors: WatchColors, script: string }
+) => {
   const { watcher, arg, section, program, args, error } = colors
   const name = watcher(script)
-  return errMsg => `${name}
+  return (errMsg?: string) => `${name}
 ${errMsg ? `\n${error(errMsg)}\n` : ''}
 ${section('Usage')}
 

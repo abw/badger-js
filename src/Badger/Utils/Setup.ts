@@ -1,14 +1,91 @@
 import process from 'node:process'
-import { options } from './Options.js';
-import { cwd, dir } from '@abw/badger-filesystem';
+import { options, OptionsConfig, OptionSpec, OptionsValues } from './Options.js';
+import { cwd, dir, Directory, File } from '@abw/badger-filesystem';
 import { extract, fail, hasValue, isBoolean, splitLines, splitList } from '@abw/badger-utils';
 import { brightGreen, brightRed } from './Color.js';
 import { now } from '@abw/badger-timestamp';
 import { quit } from './Exit.js';
 import { appStatus } from './AppStatus.js';
-import { dotenv } from './Dotenv.js';
+import { dotenv, DotenvVars } from './Dotenv.js';
 
-const defaults = {
+/**
+ * An option in a setup file: an {@link OptionSpec} with extra items for
+ * saving the value in the environment file.
+ */
+export type SetupOption = OptionSpec & {
+  /** name of the environment variable (default: the upper case name, with any prefix) */
+  env_var?: string,
+  /** set by runSetup() from env_var or the default name */
+  envvar?: string,
+  /** prefix for the environment variable, or `false` for none */
+  env_prefix?: string | boolean,
+  /** don't add a prefix to the environment variable */
+  no_prefix?: boolean,
+  /** set `false` to not save the value in the data or environment file */
+  save?: boolean,
+  /** set `false` to not save the value in the environment file */
+  save_env?: boolean,
+  /** look for one of these programs in the PATH for the default value */
+  program?: string | string[],
+}
+
+/**
+ * The contents of a setup file.
+ */
+export type SetupFile = OptionsConfig & {
+  options: SetupOption[],
+}
+
+export type SetupConfig = {
+  /** root directory for the project (default: the current working directory) */
+  rootDir?: string,
+  /** program name (default: the running script) */
+  name?: string,
+  version?: string,
+  description?: string,
+  /** setup file to use */
+  configFile?: string,
+  /** setup files to look for if `configFile` isn't set */
+  configFiles?: string[],
+  /** file to save the answers in (default: `.env.yaml`) */
+  dataFile?: string,
+  /** environment file (default: `.env`) */
+  envFile?: string,
+  /** prefix for environment variable names */
+  envPrefix?: string,
+  /** file to append to the generated environment file */
+  envExtra?: string,
+  /** add comments to the environment file (default: `true`) */
+  envComments?: boolean,
+  /** add section headings to the environment file (default: `true`) */
+  envSections?: boolean,
+  /** write the data file (default: `true`) */
+  writeData?: boolean,
+  /** write the environment file (default: `false`) */
+  writeEnv?: boolean,
+  /** no blank lines in the environment file (default: `false`) */
+  compact?: boolean,
+  /** script name used in the environment file warning */
+  scriptName?: string,
+  /** message if setup is cancelled */
+  cancelled?: string,
+  /** message when setup is done; empty for none */
+  allDone?: string,
+  /** returns the warning comment at the top of the environment file */
+  warning?: (config: SetupConfig) => string,
+  /** default values for options */
+  values?: Record<string, unknown>,
+  /** function called with the setup file contents before it's used */
+  preprocess?: (setup: SetupFile) => unknown,
+}
+
+type FullSetupConfig = SetupConfig & Required<Pick<SetupConfig,
+  'description' | 'configFiles' | 'dataFile' | 'envFile' | 'envComments' |
+  'envSections' | 'writeData' | 'writeEnv' | 'compact' | 'scriptName' |
+  'cancelled' | 'allDone' | 'warning'
+>>
+
+const defaults: FullSetupConfig = {
   description:  'Project setup script.',
   configFiles:  [
     'config/setup.yaml', 'config/setup.json',
@@ -37,27 +114,27 @@ const defaults = {
 }
 
 export const setup = appStatus(
-  async config => {
+  async (config: SetupConfig) => {
     await runSetup(config)
   }
 )
 
-export async function runSetup(props) {
-  const config = { ...defaults, ...props };
+export async function runSetup(props: SetupConfig): Promise<OptionsValues> {
+  const config: FullSetupConfig = { ...defaults, ...props };
   const rootDir = config.rootDir
     ? dir(config.rootDir)
     : cwd();
 
   // read the environment file (.env) if it exists
   const envFile = rootDir.file(config.envFile);
-  const env     = (await envFile.exists())
+  const env: DotenvVars = (await envFile.exists())
     ? await dotenv({ path: envFile.path() })
     : { };
 
   // read the data file (.env.yaml) if it exists
   const dataFile = rootDir.file(config.dataFile, { codec: 'auto' });
   const data = (await dataFile.exists())
-    ? await dataFile.read()
+    ? await dataFile.read<Record<string, unknown>>()
     : { };
 
   // look for a setup file - if it's provided as configFile then it's treated
@@ -67,7 +144,7 @@ export async function runSetup(props) {
     : await findFirstFile(rootDir, config.configFiles);
 
   // read the setup file
-  const setup = await configFile.read();
+  const setup = await configFile.read<SetupFile>();
 
   setup.name        ||= config.name
                     ||  process.argv[1].replace(rootDir.path() + '/', '');
@@ -80,22 +157,22 @@ export async function runSetup(props) {
   }
 
   // caller may have provided us with some values
-  const values = {
+  const values: Record<string, unknown> = {
     root: rootDir.path(),
     ...(config.values || { })
   };
-  const nonsave = {
+  const nonsave: Record<string, boolean> = {
     quiet:    true,
     verbose:  true,
     yes:      true
   }
 
   // process the options
-  for (let option of setup.options) {
+  for (const option of setup.options) {
     const { name, save } = option;
 
     // make an index of options we don't want saved in .env or .env.yaml
-    if (isBoolean(save) && ! save) {
+    if (name && isBoolean(save) && ! save) {
       nonsave[name] = true
     }
 
@@ -175,19 +252,20 @@ export async function runSetup(props) {
   return answers;
 }
 
-export async function findFirstFile(root, names=[]) {
-  for (let name of names) {
+export async function findFirstFile(root: Directory, names: string[] = []): Promise<File> {
+  for (const name of names) {
     const file = root.file(name, { codec: 'auto' });
     if (await file.exists()) {
       return file;
     }
   }
-  fail("Can't find a configFile: ", names.join(', '));
+  return fail("Can't find a configFile: ", names.join(', '));
 }
 
-export async function findProgram(names) {
-  for (let name of splitList(names)) {
-    for (let path of process.env.PATH.split(':')) {
+export async function findProgram(names: string | string[]): Promise<string | undefined> {
+  const paths = (process.env.PATH as string).split(':')
+  for (const name of splitList(names) as string[]) {
+    for (const path of paths) {
       const file   = dir(path).file(name);
       const exists = await file.exists();
       if (exists) {
@@ -197,19 +275,24 @@ export async function findProgram(names) {
   }
 }
 
-async function envFileText(rootDir, config, setup, answers) {
+async function envFileText(
+  rootDir: Directory,
+  config: FullSetupConfig,
+  setup: SetupFile,
+  answers: OptionsValues
+): Promise<string> {
   const { compact, envComments, envSections, envPrefix='' } = config;
   const gap = compact ? '' : "\n";
-  let output = [
+  const output = [
     comment(config.warning(config))
   ];
   const line  = '#' + '-'.repeat(77)
   const line2 = '#' + '='.repeat(77)
-  for (let option of setup.options) {
+  for (const option of setup.options) {
     const { name, envvar, env_var, title, about, save, save_env } = option
     // belt and braces - we remove these above but it's possible this function
     // is being called independently
-    if (isBoolean(save) && ! save) {
+    if (name && isBoolean(save) && ! save) {
       continue;
     }
     if (isBoolean(save_env) && ! save_env) {
@@ -230,7 +313,7 @@ async function envFileText(rootDir, config, setup, answers) {
     if (name) {
       const value = answers[name];
       if (hasValue(value)) {
-        const safe = value.toString().match(/[#\r\n]/) ? `"$value"` : value;
+        const safe = String(value).match(/[#\r\n]/) ? `"$value"` : value;
         const no_prefix = option.no_prefix || (isBoolean(option.env_prefix) && ! option.env_prefix)
         const prefix = no_prefix
           ? ''
@@ -257,12 +340,12 @@ async function envFileText(rootDir, config, setup, answers) {
         "",
       )
     }
-    output.push(await extraFile.read())
+    output.push(await extraFile.read<string>())
   }
   return output.join("\n") + "\n";
 }
 
-function comment(text) {
+function comment(text: string): string {
   return splitLines(text.trim())
     .map( line => line.match(/^#/) ? line : `# ${line}` )
     .join("\n");
