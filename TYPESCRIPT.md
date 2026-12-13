@@ -11,7 +11,7 @@ all the badger packages are built, tested and linted the same way.
 
 | Area      | Now                                                         | Siblings use                              |
 |-----------|-------------------------------------------------------------|-------------------------------------------|
-| Build     | rollup + terser → `dist/badger.{esm,cjs}.js`                | `tsc` (decls) + `vite build` + `vite-plugin-dts` |
+| Build     | rollup + terser → `dist/badger.{esm,cjs}.js` (CJS never loaded) | `tsc` (decls) + `vite build` + `vite-plugin-dts` |
 | Tests     | ava 5, `--serial`, 9 files                                  | vitest                                    |
 | Lint      | eslint 8, `.eslintrc.json`                                  | eslint 9 flat config + `typescript-eslint` |
 | Types     | none shipped                                                | `dist/index.d.ts` via `exports.import.types` |
@@ -61,10 +61,11 @@ These need fixing as part of the conversion. The first two are real bugs today.
   declarations, `vite` in library mode for bundling, `vite-plugin-dts` for the
   `.d.ts` rollup, and vitest. Keeping one toolchain across the badger packages
   is worth more than keeping rollup here.
-- **Keep the published file names.** Configure vite `fileName` so the outputs
-  are still `dist/badger.esm.js` and `dist/badger.cjs.js`, and add `types`. Then
-  `main`, `module` and the `exports` map stay valid. With that, this can ship as
-  **1.4.0**, not 2.0.0.
+- **ESM only.** Build just `dist/badger.esm.js` (same file name as before),
+  and add `types`. The CommonJS build is dropped: `require('@abw/badger')` has
+  failed in every release since the package became `"type": "module"`, so no
+  one depends on it. Recent Node can still `require()` the ESM build. With
+  that, this can ship as **1.4.0**, not 2.0.0.
 - **Strictness: start with `strict: true`.** The siblings use
   `strict: false`, but this codebase is small. The point of the exercise is
   useful types for consumers, and loosening `strict` later is easier than
@@ -93,8 +94,8 @@ Each phase is one or a few commits on `ts`, and tests pass at the end of each.
   `emitDeclarationOnly`, `skipLibCheck`, and `include: ["src"]`. Add a
   `tsconfig.test.json` or a `paths` alias `@/src/*` for tests.
 - `vite.config.ts`:
-  - Library entry `src/Badger.ts` (still `.js` at this point), ES and CJS
-    formats, and the file names above.
+  - Library entry `src/Badger.ts` (still `.js` at this point), ES format
+    only, and the file name above.
   - Externalise all `dependencies` and `node:*` modules.
   - Keep the terser minification only if it was deliberate. Source maps are
     already shipped, so unminified output costs little.
@@ -177,8 +178,7 @@ Each phase is one or a few commits on `ts`, and tests pass at the end of each.
   `website/getting-started.md`.
 - Check what consumers see:
   - `npm pack --dry-run` lists `dist/*.d.ts`.
-  - A scratch TS project importing `@abw/badger` type-checks, in both ESM and
-    CJS (`require`) modes.
+  - A scratch TS project importing `@abw/badger` type-checks.
   - `badger-watch` still runs.
 - Bump to 1.4.0. Merge to `master`.
 

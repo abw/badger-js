@@ -3,7 +3,7 @@
   "version": "1.3.7",
   "description": "Component based framework and utility modules",
   "type": "module",
-  "main": "dist/badger.cjs",
+  "main": "dist/badger.esm.js",
   "module": "dist/badger.esm.js",
   "types": "./dist/Badger.d.ts",
   "author": "Andy Wardley",
@@ -11,8 +11,7 @@
   "exports": {
     ".": {
       "types": "./dist/Badger.d.ts",
-      "import": "./dist/badger.esm.js",
-      "require": "./dist/badger.cjs"
+      "default": "./dist/badger.esm.js"
     }
   },
   "files": [

@@ -20,16 +20,12 @@ export default defineConfig({
     lib: {
       entry: 'src/Badger.js',
       name: '@abw/badger',
-      formats: ['es', 'cjs'],
-      // The CommonJS build must have a .cjs extension: with "type": "module"
-      // in package.json, Node treats any .js file as an ES module.
-      fileName: format => format === 'es' ? 'badger.esm.js' : 'badger.cjs',
+      // ESM only
+      formats: ['es'],
+      fileName: () => 'badger.esm.js',
     },
     rolldownOptions: {
       external,
-      output: {
-        exports: 'named',
-      },
     },
   },
 })
