@@ -15,8 +15,8 @@ importers:
         specifier: ^1.3.2
         version: 1.3.2
       '@abw/badger-timestamp':
-        specifier: ^1.2.1
-        version: 1.2.1
+        specifier: ^1.2.2
+        version: 1.2.2
       '@abw/badger-utils':
         specifier: ^1.2.6
         version: 1.2.6
@@ -72,11 +72,8 @@ packages:
   '@abw/badger-filesystem@1.3.2':
     resolution: {integrity: sha512-hiUmOrEuOqCuUViF9tNYo02N1CR7UYoRtx/UKoODBAWEzGz9EI9WlIGSK8ALXAV7kFlXX+zMmM5/cW5GVokEVw==}
 
-  '@abw/badger-timestamp@1.2.1':
-    resolution: {integrity: sha512-FFG7QrtczEznPKCe32D0mOBZdgACGOsGbEM2L3a1/qG4HCVN0JeFyvSNxQQeQDzPxvZjyZFyjBATL8uEadOGOw==}
-
-  '@abw/badger-utils@1.2.0':
-    resolution: {integrity: sha512-7JZOL5m4HoT3MvAy09A+JlwfDi4eXqngUau8syfr4Wt897ylD5vGTavJQH+tNKdMe1Dc33Y6MjSngGyYQ7eqEQ==}
+  '@abw/badger-timestamp@1.2.2':
+    resolution: {integrity: sha512-3SavAvk9c3LbBzDuxUfZRiRZG7iez9lRaaN+gjXJdbpsTkRkYNpOTQ4gDQcTr+QNUxm2LqtT41rkbxqbUmVRnw==}
 
   '@abw/badger-utils@1.2.4':
     resolution: {integrity: sha512-CagLBQYx8/RBDjCmnqwZ11fu7hGwN3HstFay49yiUnBeEACrO3cap7MerBpe7E5G4k65Gi0oobAzACB0b+C2XQ==}
@@ -1840,11 +1837,9 @@ snapshots:
       '@abw/badger-codecs': 1.3.2
       '@abw/badger-utils': 1.2.6
 
-  '@abw/badger-timestamp@1.2.1':
+  '@abw/badger-timestamp@1.2.2':
     dependencies:
-      '@abw/badger-utils': 1.2.0
-
-  '@abw/badger-utils@1.2.0': {}
+      '@abw/badger-utils': 1.2.6
 
   '@abw/badger-utils@1.2.4': {}
 
