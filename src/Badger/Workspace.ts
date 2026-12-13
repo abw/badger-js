@@ -13,9 +13,9 @@ export type CaseConverter = (name: string) => string
 
 export type WorkspaceOptions = {
   /** options for the {@link Config} object, plus the config directory or directories (default: `config`) */
-  config?: ConfigOptions & { dir?: string | string[] },
+  config?: ConfigOptions & { dir?: PathSource | PathSource[] },
   /** options for the {@link Library} object, plus the library directory or directories (default: `lib library src components`) */
-  library?: LibraryOptions & { dir?: string | string[] },
+  library?: LibraryOptions & { dir?: PathSource | PathSource[] },
   /** functions to convert component names to config and library file names */
   case?: { config?: CaseConverter, library?: CaseConverter },
   debug?: boolean,
@@ -74,10 +74,10 @@ export class Workspace {
    */
   constructor(dir: PathSource, options: WorkspaceOptions = {}) {
     const rootDir = fsDir(dir);
-    const cfgDir  = (splitList(options.config?.dir || defaults.config.dir) as string[]).map( dir => rootDir.dir(dir) );
+    const cfgDir  = (splitList(options.config?.dir || defaults.config.dir) as PathSource[]).map( dir => rootDir.dir(dir) );
     const cfgOpts = { ...defaults.config, ...(options.config||{}) };
     const config  = new Config(cfgDir, cfgOpts);
-    const libDirs = (splitList(options.library?.dir || defaults.library.dir) as string[]).map( dir => rootDir.dir(dir) );
+    const libDirs = (splitList(options.library?.dir || defaults.library.dir) as PathSource[]).map( dir => rootDir.dir(dir) );
     const libOpts = { ...defaults.library, ...(options.library||{}) };
     const library = new Library(libDirs, libOpts);
 
