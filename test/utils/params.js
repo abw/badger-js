@@ -1,4 +1,4 @@
-import test from 'ava';
+import test from '../helpers/ava-vitest'
 import { requiredParam, requiredParams, allParams, anyParams } from '../../src/Badger.js';
 
 // requiredParam()

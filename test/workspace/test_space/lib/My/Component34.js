@@ -1,4 +1,4 @@
-import { Component } from "../../../../../src/Badger.js";
+import { Component } from "../../../../../src/Badger";
 
 export class MyComponent3 extends Component {
   initComponent(props) {

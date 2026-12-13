@@ -1,4 +1,4 @@
-import test from 'ava';
+import test from '../helpers/ava-vitest'
 import { cmdLineArg, cmdLineFlags } from '../../src/Badger.js';
 
 test(

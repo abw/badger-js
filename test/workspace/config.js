@@ -1,4 +1,4 @@
-import test from 'ava';
+import test from '../helpers/ava-vitest'
 import { workspace } from '../../src/Badger.js'
 import { bin } from '@abw/badger-filesystem'
 

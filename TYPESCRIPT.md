@@ -112,19 +112,21 @@ Each phase is one or a few commits on `ts`, and tests pass at the end of each.
   `node -e "import('./dist/badger.esm.js').then(m=>console.log(Object.keys(m).sort()))"`.
 
 ### Phase 2 — Move tests to vitest (still JS)
-- Mechanical rewrite: replace `test.serial(name, t => t.is(a, b))` with
-  `test(name, () => expect(a).toBe(b))`. Similarly map `t.deepEqual` →
-  `toEqual` and `t.throwsAsync` → `rejects.toThrow`.
-- Tests share files on disk (e.g. `write()` deletes and recreates
-  `foo/bar/boz.txt`). Set `fileParallelism: false` to keep ava's `--serial`
-  behaviour.
-- Test fixtures (issue 7): Vite only maps `.js` → `.ts` for TypeScript
-  importers, and the fixtures are JS. Point fixture imports at an extensionless
-  alias, e.g. `import { Component } from '@/src/Badger'`. Then confirm that
-  vitest intercepts `Library`'s runtime `import(absPath)` so the alias
-  resolves. If it doesn't, fixtures can import the built `@abw/badger` (a
-  package self-reference) instead, and the `pretest` build stays.
-- Commit when all 9 test files pass on the unchanged JS source.
+**Done.** What was actually done:
+- Instead of rewriting ~180 assertions, tests import an Ava-style adapter,
+  `test/helpers/ava-vitest.ts` (the same approach as `badger-codecs`). It
+  supports `is`, `deepEqual`, `true`, `throws` and `throwsAsync`. Like Ava,
+  `throws` and `throwsAsync` fail if nothing is thrown, and async tests are
+  awaited. Both were checked with deliberately failing tests.
+- `fileParallelism: false` keeps ava's `--serial` behaviour, because the tests
+  share files on disk.
+- Test fixtures (issue 7): vitest does process `Library`'s runtime
+  `import(absPath)`, so fixtures get the same `Component` class as the tests
+  (checked with `instanceof`). Their imports are now extensionless
+  (`../../../../src/Badger`), so they keep working after `Badger.js` becomes
+  `.ts`.
+- All 10 test files (125 tests) pass, the same counts as under ava. `lint`
+  now covers `test/` too.
 
 ### Phase 3 — Convert leaf utilities (no internal deps)
 `Misc`, `Exit`, `AppStatus`, `Color`, `DataPath`, `Params`, `CmdLine`.
