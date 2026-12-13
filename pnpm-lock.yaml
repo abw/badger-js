@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@abw/badger-codecs':
-        specifier: ^1.3.0
-        version: 1.3.0
+        specifier: ^1.3.1
+        version: 1.3.1
       '@abw/badger-filesystem':
         specifier: ^1.3.1
         version: 1.3.1
@@ -68,6 +68,9 @@ packages:
 
   '@abw/badger-codecs@1.3.0':
     resolution: {integrity: sha512-T2gu6/2TNXeM5aX9ANimCl/fybVZbXC7rzRBVJLkMmsFshlEh0CEt6oYlP+CnqzszyRC/cuOga+ggDg5wb1vlw==}
+
+  '@abw/badger-codecs@1.3.1':
+    resolution: {integrity: sha512-34HrHwNbU13HUnYumEerjG/jgsay1LTIKcnpFD4rZgqs3LEvtNL1FD3x0Qu2QkciNgAljRDrAlxk4g/Pk/EeHw==}
 
   '@abw/badger-filesystem@1.3.1':
     resolution: {integrity: sha512-OoKhsMcrsdmqnYNxTq/78pRzUeKFt8lTBs5MmU+TNDFnRdL8fH3rBYJlonOfcHk3SdN3Qy2f+dHY4I0TFYHayA==}
@@ -2201,6 +2204,11 @@ packages:
 snapshots:
 
   '@abw/badger-codecs@1.3.0':
+    dependencies:
+      '@abw/badger-utils': 1.2.4
+      yaml: 2.8.1
+
+  '@abw/badger-codecs@1.3.1':
     dependencies:
       '@abw/badger-utils': 1.2.4
       yaml: 2.8.1

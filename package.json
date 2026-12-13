@@ -3,7 +3,7 @@
   "version": "1.3.7",
   "description": "Component based framework and utility modules",
   "type": "module",
-  "main": "dist/badger.cjs.js",
+  "main": "dist/badger.cjs",
   "module": "dist/badger.esm.js",
   "types": "./dist/Badger.d.ts",
   "author": "Andy Wardley",
@@ -12,7 +12,7 @@
     ".": {
       "types": "./dist/Badger.d.ts",
       "import": "./dist/badger.esm.js",
-      "require": "./dist/badger.cjs.js"
+      "require": "./dist/badger.cjs"
     }
   },
   "files": [
@@ -59,7 +59,7 @@
     "vitepress": "1.0.0-rc.44"
   },
   "dependencies": {
-    "@abw/badger-codecs": "^1.3.0",
+    "@abw/badger-codecs": "^1.3.1",
     "@abw/badger-filesystem": "^1.3.1",
     "@abw/badger-timestamp": "^1.2.1",
     "@abw/badger-utils": "^1.2.4",

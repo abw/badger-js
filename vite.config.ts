@@ -21,9 +21,9 @@ export default defineConfig({
       entry: 'src/Badger.js',
       name: '@abw/badger',
       formats: ['es', 'cjs'],
-      // Keep the file names used by the rollup build so that main, module
-      // and exports in package.json stay the same.
-      fileName: format => format === 'es' ? 'badger.esm.js' : 'badger.cjs.js',
+      // The CommonJS build must have a .cjs extension: with "type": "module"
+      // in package.json, Node treats any .js file as an ES module.
+      fileName: format => format === 'es' ? 'badger.esm.js' : 'badger.cjs',
     },
     rolldownOptions: {
       external,
