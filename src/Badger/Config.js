@@ -29,8 +29,8 @@ export class Config extends DirPath {
   constructor(dir, options={}) {
     super(dir);
     const params = { ...defaults, ...options };
-    this.state.codec = splitList(params.codec),
-    this.state.jsExt = splitList(params.jsExt),
+    this.state.codec = splitList(params.codec);
+    this.state.jsExt = splitList(params.jsExt);
     addDebug(this, options.debug, options.debugPrefix, options.debugColor);
   }
 

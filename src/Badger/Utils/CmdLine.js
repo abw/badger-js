@@ -52,7 +52,7 @@ export function cmdLineFlags(config, args) {
           case 'collect':
             break
           case 'remove':
-            args.splice(n, 1)[0];
+            args.splice(n, 1);
           // eslint-disable-next-line no-fallthrough
           case 'keep':
             n++;
