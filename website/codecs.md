@@ -20,7 +20,7 @@ function.  The [`read()`](https://abw.github.io/badger-filesystem-js/file-method
 method will then automatically decode the YAML text.
 
 ```js
-import { file } from '@abw/badger'
+import { file } from '@abw/badger-filesystem'
 
 file('badger.yaml', { codec: 'yaml' })
   .read()
@@ -37,7 +37,7 @@ method on a directory object created using the [`dir()`](https://abw.github.io/b
 function.
 
 ```js
-import { dir } from '@abw/badger'
+import { dir } from '@abw/badger-filesystem'
 
 dir('data')
   .file('badger.yaml', { codec: 'yaml' })
@@ -52,7 +52,7 @@ dir('data')
 The `codec` option also works when writing data.
 
 ```js
-import { file } from '@abw/badger'
+import { file } from '@abw/badger-filesystem'
 
 file('giraffe.yaml', { codec: 'yaml' })
   .write({

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cmdLine, cmdLineArg, cmdLineArgs, quit } from '../src/Badger.js';
+import { cmdLine, cmdLineArg, cmdLineArgs, quit } from '@abw/badger';
 
 const args = cmdLine();
 

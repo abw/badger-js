@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cmdLineArg } from '../src/Badger/Utils/CmdLine.js'
+import { cmdLineArg } from '@abw/badger'
 import { sleep } from '@abw/badger-utils'
 
 const a = await cmdLineArg()

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { options } from '../src/Badger/Utils/Options.js'
+import { options } from '@abw/badger'
 
 // example showing use of options()
 

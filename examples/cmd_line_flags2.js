@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cmdLineFlags, quit } from '../src/Badger.js';
+import { cmdLineFlags, quit } from '@abw/badger';
 
 const help = `
 example.js (options) [words...]

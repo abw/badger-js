@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { palette } from '../src/Badger.js'
+import { palette } from '@abw/badger'
 
 const status = palette({
   valid: 'bright green',

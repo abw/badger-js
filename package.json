@@ -3,14 +3,15 @@
   "version": "1.3.7",
   "description": "Component based framework and utility modules",
   "type": "module",
-  "main": "dist/badger.cjs.js",
+  "main": "dist/badger.esm.js",
   "module": "dist/badger.esm.js",
+  "types": "./dist/Badger.d.ts",
   "author": "Andy Wardley",
   "license": "MIT",
   "exports": {
     ".": {
-      "import": "./dist/badger.esm.js",
-      "require": "./dist/badger.cjs.js"
+      "types": "./dist/Badger.d.ts",
+      "default": "./dist/badger.esm.js"
     }
   },
   "files": [
@@ -28,14 +29,15 @@
     "url": "https://github.com/abw/badger-js/issues"
   },
   "scripts": {
-    "build": "rollup -c",
-    "dev": "rollup -c -w",
-    "lint": "eslint 'src/**/*'",
+    "build": "tsc && vite build && node scripts/copy-bin.js",
+    "dev": "vite build --watch",
+    "lint": "eslint src test",
     "docs:dev": "vitepress dev website",
     "docs:build": "vitepress build website",
     "docs:preview": "vitepress preview website",
-    "test": "ava --serial",
-    "pretest": "pnpm run build"
+    "test": "vitest run",
+    "pretest": "pnpm run build",
+    "test:watch": "vitest"
   },
   "keywords": [
     "badger",
@@ -44,20 +46,23 @@
     "utility"
   ],
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^29.0.0",
-    "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-terser": "^0.4.4",
-    "ava": "^5.3.1",
-    "eslint": "^8.55.0",
-    "rollup": "^4.53.3",
-    "rollup-plugin-copy": "^3.5.0",
-    "vitepress": "1.0.0-rc.44"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/prompts": "^2.4.9",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vite-plugin-dts": "^5.1.2",
+    "vitepress": "1.0.0-rc.44",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@abw/badger-codecs": "^1.3.0",
-    "@abw/badger-filesystem": "^1.3.0",
-    "@abw/badger-timestamp": "^1.2.1",
-    "@abw/badger-utils": "^1.2.4",
+    "@abw/badger-codecs": "^1.3.2",
+    "@abw/badger-filesystem": "^1.3.2",
+    "@abw/badger-timestamp": "^1.2.2",
+    "@abw/badger-utils": "^1.2.6",
     "chokidar": "^4.0.3",
     "commander": "^14.0.2",
     "prompts": "^2.4.2"

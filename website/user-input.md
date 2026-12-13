@@ -407,7 +407,7 @@ the help.
 
 The `options` array defines the valid options.  Each can have a `name` which is
 accessible as the "long option", e.g. `--debug`, `--database`, `--username`
-and `--password`, and a `short` option, e.g. `-D`, `-d`, `-u` and `-p`.
+and `--password`, and a `short` option, e.g. `-D`, `-n`, `-u` and `-p`.
 The `about` item provides information about the option.
 
 After processing the command line arguments, the function will prompt the
@@ -417,9 +417,21 @@ then the user will not be prompted to enter a value.  The `type` can be set
 to one of the
 [types provided by the prompts package](https://www.npmjs.com/package/prompts#-types).
 The `required` option can be set `true` to force the user to enter a value.
+If they don't then they'll see the message "You must enter a value for
+database" (or whatever the option `name` is).  You can set the `invalid`
+configuration item to use a different message.
+
+```js
+const config = await options({
+  invalid: 'Please enter a value',
+  options: [
+    ...
+  ]
+})
+```
 
 ```sh
-$ node examples/options.js -d wibble
+$ node examples/options.js -n wibble
 ✔ What is the name of the database? … wibble
 ✔ What is the database username? …
 ✔ What is the database password? …
@@ -433,7 +445,9 @@ function will automatically accept the default answer.
 
 The `verbose` configuration item can be specified to have the `-v` / `--verbose`
 optional automatically added.  When this is specifed on the command line the
-function will print additional output.
+function will print additional output.  This is displayed in magenta by
+default.  Set the `verboseColor` configuration item to use a different
+[color](colors#color), e.g. `verboseColor: 'bright cyan'`.
 
 The `quiet` configuration item can be specified to have the `-q` / `--quiet`
 optional automatically added.  When this is specifed on the command line the

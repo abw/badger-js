@@ -26,7 +26,8 @@ For example, if you have a `bin/myscript.js` file, you can create a workspace
 for the parent directory like so:
 
 ```js
-import { bin, Workspace } from '@abw/badger'
+import { Workspace } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 const workspace = new Workspace(
   bin().parent()
@@ -37,7 +38,8 @@ There's also a `workspace()` function as a shortcut.  You just need to
 remember to not call your workspace `workspace`.
 
 ```js
-import { bin, workspace } from '@abw/badger'
+import { workspace } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 const mySpace = workspace(
   bin().parent()

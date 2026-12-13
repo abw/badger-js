@@ -46,7 +46,8 @@ load configuration files from the `config` directory located alongside it
 then you can do something like this:
 
 ```js
-import { bin, Library } from '@abw/badger'
+import { Library } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 const library = new Library(
   bin(import.meta.url).parent().dir('library')
@@ -56,7 +57,8 @@ const library = new Library(
 Or more succinctly like this:
 
 ```js
-import { bin, Library } from '@abw/badger'
+import { Library } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 const library = new Library(
   bin(import.meta.url).dir('../library')

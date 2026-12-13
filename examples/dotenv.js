@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { dotenv } from '../src/Badger.js';
+import { dotenv } from '@abw/badger';
 import process from 'node:process'
 
 const env = await dotenv({

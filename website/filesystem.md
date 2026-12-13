@@ -27,7 +27,7 @@ is so named because the traditional location for executable files in
 Unix systems is the `bin` directory.
 
 ```js
-import { bin } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 // current directory where the main execution script is located
 const thisDir = bin();
@@ -38,7 +38,7 @@ even if it's not the main script you're running.  In this case pass
 `import.meta.url` as an argument.
 
 ```js
-import { bin } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 // current directory where the current source file is located
 const thisDir = bin(import.meta.url);
@@ -59,7 +59,7 @@ function to create a `Directory` object for any other filesystem path.  This
 can be a directory relative to the current working directory:
 
 ```js
-import { dir } from '@abw/badger'
+import { dir } from '@abw/badger-filesystem'
 
 const dataDir = dir('data')
 ```
@@ -67,7 +67,7 @@ const dataDir = dir('data')
 Or specified using an absolute path:
 
 ```js
-import { dir } from '@abw/badger'
+import { dir } from '@abw/badger-filesystem'
 
 const tmpDir = dir('/tmp')
 ```
@@ -93,7 +93,7 @@ dataDir
 You can chain all those function/method calls together like so:
 
 ```js
-import { bin } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 bin(import.meta.url)
   .parent()
@@ -108,7 +108,7 @@ bin(import.meta.url)
 Writing files is just as easy:
 
 ```js
-import { bin } from '@abw/badger'
+import { bin } from '@abw/badger-filesystem'
 
 await bin(import.meta.url)
   .parent()
@@ -123,7 +123,7 @@ You can also use the [`file()`](https://abw.github.io/badger-filesystem-js/files
 function to create a `File` object directly.
 
 ```js
-import { file } from '@abw/badger'
+import { file } from '@abw/badger-filesystem'
 
 await file('data/goodbye.txt')
   .write('K thx bye');
