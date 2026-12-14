@@ -24,19 +24,30 @@ export type DebugFunction = (...args: unknown[]) => void
  * const debug = Debugger(true, 'Debug > ', 'blue')
  * @example
  * const debug = Debugger(true, 'Debug > ', { bg: 'blue', fg: 'bright yellow' })
+ * @example
+ * // a string first argument can contain printf-style directives, and
+ * // any other values are printed as console.log() prints them
+ * debug('Loaded %s users', 42)
+ * debug({ user })
  */
 export function Debugger(enabled?: boolean, prefix: string = '', color?: ColorSpec): DebugFunction {
-  return enabled
-    ? prefix
-      ? (format, ...args) =>
-          console.log(
-            '%s' + prefix + '%s' + format,
-            color ? ANSIescape(color) : '',
-            ANSIreset(),
-            ...args,
-          )
-      : console.log.bind(console)
-    : doNothing;
+  if (! enabled) {
+    return doNothing
+  }
+  if (! prefix) {
+    return console.log.bind(console)
+  }
+  // a literal % in the prefix mustn't be treated as a format directive
+  const start  = '%s' + prefix.replaceAll('%', '%%') + '%s'
+  const escape = color ? ANSIescape(color) : ''
+  return (...args: unknown[]) => {
+    const [first, ...rest] = args
+    return typeof first === 'string'
+      // a string can contain printf-style directives, e.g. debug('id: %s', id)
+      ? console.log(start + first, escape, ANSIreset(), ...rest)
+      // anything else, e.g. debug({ data }), is printed as console.log() would
+      : console.log(start, escape, ANSIreset(), ...args)
+  }
 }
 
 /**

@@ -47,6 +47,20 @@ const debugColor = Debugger(true, 'DEBUG > ', 'bright cyan');
 debugColor('This message will have a bright cyan prefix');
 ```
 
+If the first argument is a string then it can contain the same
+`printf`-style directives as `console.log()`, e.g. `%s`.  Any other
+values, including objects, are printed as `console.log()` prints them.
+
+```js
+debugPrefix('Loaded %s users', 42);
+debugPrefix({ name: 'Badger' });
+```
+
+```
+DEBUG > Loaded 42 users
+DEBUG >  { name: 'Badger' }
+```
+
 ## addDebug() {#addDebug}
 
 The `addDebug()` function takes an object reference as the first argument,
