@@ -43,6 +43,9 @@ features:
   - title: Project Setup
     details: User-friendly tools for configuring a project
     link: /setup
+  - title: Environment Files
+    details: Load environment variables from a .env file
+    link: /environment
   - title: ANSI Colors
     details: Add a splash of color to your output
     link: /colors

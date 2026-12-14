@@ -11,6 +11,7 @@ const menuItems = [
   { text: 'Components', link: '/components' },
   { text: 'User Input', link: '/user-input' },
   { text: 'Project Setup', link: '/setup' },
+  { text: 'Environment Files', link: '/environment' },
   { text: 'Colors', link: '/colors' },
   { text: 'Debugging', link: '/debugging' },
   { text: 'Quitting', link: '/quitting' },

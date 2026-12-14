@@ -5,7 +5,7 @@
 //   * looks for the .env file in the current working directory
 //   * walks up through parents of those directories to find it
 //   * returns the loaded environment variables as an object
-//   * adding to process.env van be disabled
+//   * adding to process.env can be disabled
 //
 
 import { bin, cwd, dir, file, Directory } from '@abw/badger-filesystem'
@@ -34,13 +34,32 @@ export type DotenvOptions = FindDotenvOptions & {
   path?: string,
   /** add environment to process.env (default: `true`) */
   addToProcessEnv?: boolean,
+  /** replace variables already set in process.env (default: `true`) */
+  overwrite?: boolean,
   /** enable debugging messages */
   debug?: boolean,
 }
 
+/**
+ * The default directories to search: the directory of the running script
+ * (if there is one, e.g. not with `node -e` or the REPL) and the current
+ * working directory.
+ */
+const defaultDirs = (): Directory[] =>
+  process.argv[1]
+    ? [ bin(), cwd() ]
+    : [ cwd() ]
+
+/**
+ * Locate a .env file.  Looks in the directory of the running script and
+ * the current working directory (or the `dirs` specified), and their
+ * parent directories unless `walkup` is `false`.
+ * @param [options] - configuration options
+ * @return the path to the .env file
+ */
 export async function findDotenv({
   filename = DOT_ENV,
-  dirs = [ bin(), cwd() ],
+  dirs = defaultDirs(),
   walkup = true
 }: FindDotenvOptions = { }): Promise<string> {
   const lookedIn: Record<string, boolean> = { }
@@ -63,9 +82,15 @@ export async function findDotenv({
       }
     }
   }
-  return fail(`Cannot locate ${DOT_ENV} file in any parent directory of ${dirs.join(', ')}`)
+  const where = walkup ? 'or any parent directory of ' : ''
+  return fail(`Cannot locate ${filename} file in ${where}${dirs.join(', ')}`)
 }
 
+/**
+ * Parse the text of a .env file.
+ * @param text - the content of the .env file
+ * @return the environment variables defined
+ */
 export function parseDotenv(text: string | Buffer): DotenvVars {
   const env: DotenvVars = { }
 
@@ -118,15 +143,19 @@ export function parseDotenv(text: string | Buffer): DotenvVars {
  * dotenv({ dirs: ['/dir/one', '/dir/two'], walkup: false })
  * @example
  * const env = dotenv({ addToProcessEnv: false })
+ * @example
+ * dotenv({ overwrite: false })
  */
 export async function dotenv({
   path,
   filename,
   dirs,
+  walkup,
   addToProcessEnv=true,
+  overwrite=true,
   debug=false
 }: DotenvOptions = { }): Promise<DotenvVars> {
-  path ||= await findDotenv({ filename, dirs })
+  path ||= await findDotenv({ filename, dirs, walkup })
   if (debug) {
     console.log(`Loading environment from ${path}`)
   }
@@ -142,7 +171,11 @@ export async function dotenv({
   }
 
   if (addToProcessEnv) {
-    Object.assign(process.env, env)
+    for (const [key, value] of Object.entries(env)) {
+      if (overwrite || process.env[key] === undefined) {
+        process.env[key] = value
+      }
+    }
     if (debug) {
       console.log(`Added environment to process.env`)
     }
