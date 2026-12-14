@@ -186,22 +186,11 @@ test.serial(
   }
 );
 test.serial(
-  'dotenv() overwrites existing process.env variables by default',
+  'dotenv() keeps existing process.env variables by default',
   async t => {
     cleanEnv()
     process.env.BADGER_TEST_NAME = 'Ferret'
     const env = await dotenv({ dirs: [envDir], walkup: false })
-    t.is(env.BADGER_TEST_NAME, 'Badger')
-    t.is(process.env.BADGER_TEST_NAME, 'Badger')
-    cleanEnv()
-  }
-);
-test.serial(
-  'dotenv() with overwrite: false keeps existing process.env variables',
-  async t => {
-    cleanEnv()
-    process.env.BADGER_TEST_NAME = 'Ferret'
-    const env = await dotenv({ dirs: [envDir], walkup: false, overwrite: false })
     t.is(env.BADGER_TEST_NAME, 'Badger')
     t.is(process.env.BADGER_TEST_NAME, 'Ferret')
     t.is(process.env.BADGER_TEST_MESSAGE, 'Hello World')
@@ -209,11 +198,22 @@ test.serial(
   }
 );
 test.serial(
-  'dotenv() with overwrite: false keeps variables set to an empty string',
+  'dotenv() with overwrite: true replaces existing process.env variables',
+  async t => {
+    cleanEnv()
+    process.env.BADGER_TEST_NAME = 'Ferret'
+    const env = await dotenv({ dirs: [envDir], walkup: false, overwrite: true })
+    t.is(env.BADGER_TEST_NAME, 'Badger')
+    t.is(process.env.BADGER_TEST_NAME, 'Badger')
+    cleanEnv()
+  }
+);
+test.serial(
+  'dotenv() keeps variables set to an empty string by default',
   async t => {
     cleanEnv()
     process.env.BADGER_TEST_NAME = ''
-    await dotenv({ dirs: [envDir], walkup: false, overwrite: false })
+    await dotenv({ dirs: [envDir], walkup: false })
     t.is(process.env.BADGER_TEST_NAME, '')
     cleanEnv()
   }

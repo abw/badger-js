@@ -29,9 +29,14 @@ console.log(env.DB_NAME)
 console.log(process.env.DB_NAME)
 ```
 
-Variables in the `.env` file replace any environment variables of the same
-name that are already set.  Set the [`overwrite`](#options) option to
-`false` to keep the existing values instead.
+Environment variables that are already set keep their values, so you can
+set them on the command line to override the values in the `.env` file.
+Set the [`overwrite`](#options) option to `true` to replace them with the
+values from the `.env` file instead.
+
+```sh
+$ DB_NAME=test node my-script.js
+```
 
 It looks for the `.env` file in these places, using the first that it finds:
 
@@ -55,7 +60,7 @@ The function accepts an object of configuration options.
 |dirs|An array of directories to look in, as paths or [`Directory`](filesystem) objects|The script directory and the current working directory|
 |walkup|Look in the parent directories too|`true`|
 |addToProcessEnv|Add the variables to `process.env`|`true`|
-|overwrite|Replace variables that are already set in `process.env`|`true`|
+|overwrite|Replace variables that are already set in `process.env`|`false`|
 |debug|Print messages showing what it's doing|`false`|
 
 For example, to load a specific file:
@@ -85,18 +90,15 @@ To load the variables without changing `process.env`:
 const env = await dotenv({ addToProcessEnv: false })
 ```
 
-To keep any environment variables that are already set, e.g. so that they
-can be set on the command line to override the values in the `.env` file:
+To replace any environment variables that are already set with the values
+from the `.env` file:
 
 ```js
-const env = await dotenv({ overwrite: false })
+const env = await dotenv({ overwrite: true })
 ```
 
-```sh
-$ DB_NAME=test node my-script.js
-```
-
-The object returned always contains the values read from the `.env` file.
+The object returned always contains the values read from the `.env` file,
+whether or not they were added to `process.env`.
 
 ## File Format
 

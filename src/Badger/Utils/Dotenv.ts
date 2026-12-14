@@ -34,7 +34,7 @@ export type DotenvOptions = FindDotenvOptions & {
   path?: string,
   /** add environment to process.env (default: `true`) */
   addToProcessEnv?: boolean,
-  /** replace variables already set in process.env (default: `true`) */
+  /** replace variables already set in process.env (default: `false`) */
   overwrite?: boolean,
   /** enable debugging messages */
   debug?: boolean,
@@ -144,7 +144,7 @@ export function parseDotenv(text: string | Buffer): DotenvVars {
  * @example
  * const env = dotenv({ addToProcessEnv: false })
  * @example
- * dotenv({ overwrite: false })
+ * dotenv({ overwrite: true })
  */
 export async function dotenv({
   path,
@@ -152,7 +152,7 @@ export async function dotenv({
   dirs,
   walkup,
   addToProcessEnv=true,
-  overwrite=true,
+  overwrite=false,
   debug=false
 }: DotenvOptions = { }): Promise<DotenvVars> {
   path ||= await findDotenv({ filename, dirs, walkup })
