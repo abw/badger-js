@@ -553,6 +553,38 @@ const config = await options({
 })
 ```
 
+The `about` item is a short description for the list of commands.  Add a
+`help` item if there's more to say about a command.  It's displayed instead of
+`about` in the help for that command.
+
+```js
+const config = await options({
+  name: 'commands.js',
+  // ...etc...
+  commands: [
+    {
+      name:    'stop',
+      pattern: '<service>',
+      about:   'Stop a service',
+      help:    'Stop a service.\n\nIt waits for any requests to finish first.'
+    },
+    // ...etc...
+  ]
+})
+```
+
+```sh
+$ node examples/commands.js help stop
+Usage: commands.js stop [options] <service>
+
+Stop a service.
+
+It waits for any requests to finish first.
+
+Options:
+  -h, --help  display help for command
+```
+
 ### Sections
 
 If you have lots of questions then you might want to break them up

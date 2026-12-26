@@ -59,7 +59,10 @@ export type OptionSpec = OptionsStyle & {
  */
 export type CommandSpec = {
   name: string,
+  /** short description for the list of commands */
   about?: string,
+  /** longer description for the command's own help (defaults to `about`) */
+  help?: string,
   type?: string,
   pattern?: string,
   /** named arguments, as an Array or whitespace/comma delimited string */
@@ -182,6 +185,7 @@ export const options = async (config: OptionsConfig): Promise<OptionsValues | un
     option => {
       const name    = option.name;
       const about   = option.about;
+      const help    = option.help;
       const type    = option.type;
       const pattern = option.pattern || (hasValue(type) ? `<${type}>` : undefined);
       const args: string[] = [];
@@ -191,7 +195,10 @@ export const options = async (config: OptionsConfig): Promise<OptionsValues | un
         cmd.argument(pattern);
       }
       if (hasValue(about)) {
-        cmd.description(about);
+        cmd.summary(about);
+      }
+      if (hasValue(help) || hasValue(about)) {
+        cmd.description((help ?? about) as string);
       }
       if (hasValue(option.arguments)) {
         (splitList(option.arguments) as string[]).forEach(

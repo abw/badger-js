@@ -19,7 +19,8 @@ const main = async () => {
       {
         name: 'stop',
         pattern: '<service>',
-        about: 'Stop a service'
+        about: 'Stop a service',
+        help: 'Stop a service.\n\nIt waits for any requests to finish first.'
       },
       // list of services
       {
