@@ -188,6 +188,9 @@ $ bin/setup.js --db_pass NEWPASSWORD -y -q
 
 The `.env` file will then be re-generated with the new value for `DB_PASS`.
 
+If an option doesn't have a value or a default then `-y` leaves it out, unless
+it's [required](#required), in which case you're still asked for it.
+
 ## Configuration file
 
 You need to define a configuration file to tell the script what data you
@@ -462,6 +465,41 @@ and `zcat` both do the same thing.
 ```yaml
     program:    gzcat zcat
 ```
+
+### value
+
+A value for something that you want in the `.env` file but don't need to ask the
+user for. It has comments like any other option, but there's no prompt or command
+line argument for it, and it isn't saved in the data file. It replaces any value
+that's already in the `.env` file.
+
+```yaml
+- name: node_env
+  about: Run it in production mode
+  value: production
+```
+
+It can also be a function, which can be asynchronous, to work out the value from
+the answers. A YAML file can't have a function in it so add them in the
+[preprocess](#setup-options) function.
+
+```js
+await setup({
+  writeEnv: true,
+  preprocess: setup => setup.options.push(
+    {
+      name:  'public_url',
+      about: 'The address of the web site',
+      value: answers => `https://${answers.domain}/`
+    }
+  )
+})
+```
+
+The functions are called in order, so the answers include the values of any
+options before it. If the value is undefined then a comment says that there's no
+value for it. The title of a section isn't displayed if there's nothing in the
+section to ask for, but it's still in the `.env` file.
 
 ### title
 

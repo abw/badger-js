@@ -6,7 +6,7 @@ import { brightGreen, brightRed } from './Color.js';
 import { now } from '@abw/badger-timestamp';
 import { quit } from './Exit.js';
 import { appStatus } from './AppStatus.js';
-import { dotenv, DotenvVars } from './Dotenv.js';
+import { dotenv, dotenvQuote, DotenvVars } from './Dotenv.js';
 
 /**
  * An option in a setup file: an {@link OptionSpec} with extra items for
@@ -27,7 +27,19 @@ export type SetupOption = OptionSpec & {
   save_env?: boolean,
   /** look for one of these programs in the PATH for the default value */
   program?: string | string[],
+  /**
+   * a value, or a function to work it out from the answers, for something the
+   * user isn't asked for.  It's saved in the environment file, instead of any
+   * value that's already there, but not in the data file.
+   */
+  value?: unknown | SetupValue,
 }
+
+/**
+ * A function to work out the value of an option.  It's passed the answers, and
+ * the values of any options before it that also have a `value`.
+ */
+export type SetupValue = (answers: OptionsValues) => unknown
 
 /**
  * The contents of a setup file.
@@ -176,8 +188,9 @@ export async function runSetup(props: SetupConfig): Promise<OptionsValues> {
       nonsave[name] = true
     }
 
-    // section headings don't have names
-    if (! name) {
+    // section headings don't have names, and there's no question to prepare for
+    // an option with a value
+    if (! name || hasOwnValue(option)) {
       continue;
     }
 
@@ -213,9 +226,20 @@ export async function runSetup(props: SetupConfig): Promise<OptionsValues> {
   }
 
   // Read command line arguments or prompt user to enter values
-  const answers = await options(setup);
+  const answers = await options({ ...setup, options: questions(setup.options) });
   if (! answers) {
     quit('\n👎 ' + brightRed(config.cancelled));
+  }
+
+  // work out the values that the user isn't asked for
+  for (const option of setup.options) {
+    const { name, value } = option;
+    if (name && hasOwnValue(option)) {
+      answers[name] = typeof value === 'function'
+        ? await (value as SetupValue)(answers)
+        : value;
+      nonsave[name] = true;
+    }
   }
 
   // extract the options that shouldn't be preserved
@@ -251,6 +275,40 @@ export async function runSetup(props: SetupConfig): Promise<OptionsValues> {
 
   return answers;
 }
+
+// Does an option have a value, so that the user isn't asked for it?
+const hasOwnValue = (option: SetupOption): boolean =>
+  Object.hasOwn(option, 'value')
+
+// Returns the options that the user can be asked for.  The heading of a section
+// is left out if there's nothing to ask in it.
+function questions(options: SetupOption[]): SetupOption[] {
+  return options.filter(
+    (option, index) => {
+      if (option.name) {
+        return ! hasOwnValue(option);
+      }
+      return ! isWholeSection(options, index, hasOwnValue)
+    }
+  )
+}
+
+// Do all the options after a heading, up to the next one, pass a test?  It's
+// false if there aren't any, e.g. for a heading that only has information.
+function isWholeSection(
+  options: SetupOption[],
+  heading: number,
+  test: (option: SetupOption) => boolean
+): boolean {
+  const rest    = options.slice(heading + 1)
+  const end     = rest.findIndex( ({ name }) => ! name )
+  const section = end < 0 ? rest : rest.slice(0, end)
+  return section.length > 0 && section.every(test)
+}
+
+// Is an option left out of the environment file?
+const notInEnv = ({ save, save_env }: SetupOption): boolean =>
+  save === false || save_env === false
 
 export async function findFirstFile(root: Directory, names: string[] = []): Promise<File> {
   for (const name of names) {
@@ -288,7 +346,7 @@ async function envFileText(
   ];
   const line  = '#' + '-'.repeat(77)
   const line2 = '#' + '='.repeat(77)
-  for (const option of setup.options) {
+  for (const [index, option] of setup.options.entries()) {
     const { name, envvar, env_var, title, about, save, save_env } = option
     // belt and braces - we remove these above but it's possible this function
     // is being called independently
@@ -296,6 +354,9 @@ async function envFileText(
       continue;
     }
     if (isBoolean(save_env) && ! save_env) {
+      continue;
+    }
+    if (title && isWholeSection(setup.options, index, notInEnv)) {
       continue;
     }
     if (title && envSections) {
@@ -313,13 +374,12 @@ async function envFileText(
     if (name) {
       const value = answers[name];
       if (hasValue(value)) {
-        const safe = String(value).match(/[#\r\n]/) ? `"${value}"` : value;
         const no_prefix = option.no_prefix || (isBoolean(option.env_prefix) && ! option.env_prefix)
         const prefix = no_prefix
           ? ''
           : (option.env_prefix ?? envPrefix)
         const envName = envvar ?? env_var ?? `${prefix}${name.toUpperCase()}`
-        output.push(`${envName}=${safe}`)
+        output.push(`${envName}=${dotenvQuote(value)}`)
       }
       else {
         output.push(comment(`No value for ${envvar || name.toUpperCase()}`))

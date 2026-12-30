@@ -125,6 +125,26 @@ export function parseDotenv(text: string | Buffer): DotenvVars {
 }
 
 /**
+ * Quote a value for a .env file, if it needs it, so that `parseDotenv()` (or the
+ * dotenv module) returns the same value.  Nothing can be escaped in a .env file,
+ * so it uses whichever kind of quote isn't in the value, and fails if they all are.
+ * @param value - the value
+ * @return the value, with quotes around it if necessary
+ */
+export function dotenvQuote(value: unknown): string {
+  const text = String(value)
+  if (! text.match(/[#\r\n]|^[\s'"`]|\s$/)) {
+    return text
+  }
+  // \n and \r in double quotes are converted to newlines
+  const usable = (quote: string) =>
+    ! text.includes(quote) && ! (quote === '"' && text.match(/\\[nr]/))
+  const quote = ['"', "'", '`'].find(usable)
+    ?? fail('Cannot quote a value for a .env file which has every kind of quote in it')
+  return `${quote}${text}${quote}`
+}
+
+/**
  * Modern ESM and async version of the dotenv module.  Looks for a .env
  * file in the source directory of the running script and/or the current
  * working directory, or the closest parent directory of either of those

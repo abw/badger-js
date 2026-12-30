@@ -1,5 +1,5 @@
 import test from '../helpers/ava-vitest.js'
-import { dotenv, findDotenv, parseDotenv } from '../../src/Badger/Utils/Dotenv.js'
+import { dotenv, dotenvQuote, findDotenv, parseDotenv } from '../../src/Badger/Utils/Dotenv.js'
 import { bin } from '@abw/badger-filesystem'
 import process from 'node:process'
 
@@ -258,3 +258,35 @@ test.serial(
     t.is(error.message, `Specified environment file does not exist: ${path}`)
   }
 );
+
+//-----------------------------------------------------------------------------
+// dotenvQuote()
+//-----------------------------------------------------------------------------
+test(
+  'dotenvQuote() only quotes a value that needs it',
+  t => {
+    t.is(dotenvQuote('simple'), 'simple')
+    t.is(dotenvQuote('two words'), 'two words')
+    t.is(dotenvQuote(`it's "ok"`), `it's "ok"`)
+    t.is(dotenvQuote(3306), '3306')
+    t.is(dotenvQuote('has # hash'), '"has # hash"')
+  }
+)
+test(
+  'dotenvQuote() values are the same when they are parsed',
+  t => {
+    const values = [
+      'a#b"c', `a#b'c`, `a#b"c'd`, 'a#b\\nc', ' spaces ', '"quoted"', `'`, 'two\nlines', 'a=b==', '$x#', 'end#\\'
+    ]
+    for (const value of values) {
+      t.is(parseDotenv(`A=${dotenvQuote(value)}\nB=2\n`).A, value)
+      t.is(parseDotenv(`A=${dotenvQuote(value)}\nB=2\n`).B, '2')
+    }
+  }
+)
+test(
+  'dotenvQuote() fails if every kind of quote is in the value',
+  t => {
+    t.throws(() => dotenvQuote('#\'"`'))
+  }
+)
