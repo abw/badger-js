@@ -1,7 +1,9 @@
 import test from '../helpers/ava-vitest.js'
 import process from 'node:process'
+import prompts from 'prompts'
 import { vi } from 'vitest'
 import { options } from '../../src/Badger.js'
+import type { OptionSpec } from '../../src/Badger/Utils/Options.js'
 
 // returns the help that's displayed for some command line arguments
 const helpFor = async (...args: string[]) => {
@@ -68,5 +70,70 @@ test(
   async t => {
     t.true((await helpFor('help', 'pause')).includes('Pause it for a while.\n'))
     t.true(/pause +Pause it for a while\.\n/.test(await helpFor('--help')))
+  }
+)
+
+// returns the values of some options for some command line arguments.  The
+// answers are those that the user would give, if they were asked.
+const valuesFor = async (specs: OptionSpec[], args: string[], answers: unknown[] = [ ]) => {
+  const argv  = process.argv
+  const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+  try {
+    process.argv = ['node', 'options.js', ...args]
+    prompts.inject(answers)
+    return await options({ yes: true, quiet: true, options: specs })
+  }
+  finally {
+    process.argv = argv
+    prompts.override({ })
+    // inject() adds to any answers that weren't used, so remove them
+    delete (prompts as { _injected?: unknown[] })._injected
+    write.mockRestore()
+  }
+}
+
+test(
+  '-y accepts the defaults and leaves out an optional value without one',
+  async t => {
+    const specs = [
+      { name: 'host',  type: 'text', prompt: 'Host?', default: 'localhost' },
+      { name: 'key',   type: 'text', prompt: 'Key?' },
+      { name: 'local', type: 'text', prompt: 'Local?', default: 'yes', arg: false },
+    ]
+    // it would get these answers if it asked
+    const asked = ['ASKED', 'ASKED', 'ASKED']
+    t.deepEqual(
+      await valuesFor(specs, ['-y', '-q'], asked),
+      { yes: true, quiet: true, host: 'localhost', local: 'yes' }
+    )
+    t.is((await valuesFor(specs, ['-y', '-q', '--key', 'abc'], asked))?.key, 'abc')
+  }
+)
+
+test(
+  '-y still asks for a required value without a default',
+  async t => {
+    const specs = [{ name: 'password', type: 'text', prompt: 'Password?', required: true }]
+    t.is((await valuesFor(specs, ['-y', '-q'], ['secret']))?.password, 'secret')
+  }
+)
+
+test(
+  'an optional value is asked for without -y',
+  async t => {
+    const specs = [{ name: 'key', type: 'text', prompt: 'Key?' }]
+    t.is((await valuesFor(specs, ['-q'], ['abc']))?.key, 'abc')
+  }
+)
+
+test(
+  'an option without about has its default and handler',
+  async t => {
+    const specs = [
+      { name: 'host', type: 'text', default: 'localhost' },
+      { name: 'port', type: 'text', default: 80, handler: (value: string) => Number(value) },
+    ]
+    t.deepEqual(await valuesFor(specs, [ ]), { host: 'localhost', port: 80 })
+    t.is((await valuesFor(specs, ['--port', '81']))?.port, 81)
   }
 )

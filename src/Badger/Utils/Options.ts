@@ -165,16 +165,15 @@ export const options = async (config: OptionsConfig): Promise<OptionsValues | un
           string = `${string} ${pattern}`;
         }
         args.push(string);
-        if (hasValue(about)) {
-          args.push(about);
-        }
+        // arguments are positional, so there must always be a description or the
+        // handler or default would be used for it
+        args.push(about ?? '');
         if (hasValue(handler)) {
           args.push(handler);
         }
         if (hasValue(deflt)) {
           args.push(deflt);
         }
-        // arguments are positional, so only those provided are passed
         (command.option as (...args: unknown[]) => Command)(...args)
       }
     )
@@ -238,7 +237,13 @@ export const options = async (config: OptionsConfig): Promise<OptionsValues | un
     if (verbose && ! quiet) {
       process.stdout.write(vcol('Accepting default answers (-y option is set)\n'))
     }
-    prompter.override(cmdline);
+    // an option without a command line argument can have a default too
+    const defaults = Object.fromEntries(
+      (config.options ?? [ ])
+        .filter( option => option.arg === false && hasValue(option.default) )
+        .map( option => [option.name, option.default] )
+    )
+    prompter.override({ ...defaults, ...cmdline });
   }
 
   // build up the list of prompts for interactive questions
@@ -270,6 +275,12 @@ export const options = async (config: OptionsConfig): Promise<OptionsValues | un
             ? index
             : 0;
         }
+      }
+
+      // there's no default answer to accept for an optional value, so leave it out,
+      // but we still have to ask for a required one
+      if (hasValue(prompt) && yes && ! hasValue(initial) && ! option.required) {
+        return;
       }
 
       if (hasValue(prompt)) {
